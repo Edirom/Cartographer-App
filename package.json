@@ -2,15 +2,16 @@
   "name": "cartographer-app",
   "version": "2.0.0",
   "private": true,
+  "type": "module",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "vue-cli-service serve",
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "test:unit": "vue-cli-service test:unit",
-    "lint": "vue-cli-service lint",
+    "dev": "vite",
+    "serve": "vite",
+    "build": "vite build",
+    "test:unit": "vitest run",
+    "lint": "eslint --ext .js,.vue src tests",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
@@ -18,7 +19,7 @@
     "android:keystore": "./scripts/android-keystore.sh",
     "android:dev": ". ./scripts/android-env.sh && npx tauri android dev",
     "test:lint": "npx standard --fix | npx snazzy",
-    "docs:dev": "vuepress dev docs",
+    "docs:dev": "vuepress dev docs --port 8081",
     "docs:build": "vuepress build docs"
   },
   "dependencies": {
@@ -39,37 +40,43 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
+    "@babel/eslint-parser": "^7.28.5",
     "@tauri-apps/cli": "^2.12.4",
-    "@vue/cli-plugin-babel": "^5.0.9",
-    "@vue/cli-plugin-router": "~5.0.0",
-    "@vue/cli-plugin-unit-jest": "^5.0.8",
-    "@vue/cli-plugin-vuex": "^5.0.8",
-    "@vue/cli-service": "^5.0.8",
-    "@vue/compiler-sfc": "^3.2.47",
+    "@vue/eslint-config-standard": "^7.0.0",
     "@vue/test-utils": "^2.5.1",
-    "@vue/vue3-jest": "^29.2.1",
+    "@vitejs/plugin-vue": "^6.0.11",
     "@vuepress/bundler-vite": "^2.0.0-rc.31",
     "@vuepress/theme-default": "^2.0.0-rc.137",
-    "jest": "^30.5.2",
+    "eslint": "^8.57.1",
+    "eslint-plugin-vue": "^8.7.1",
+    "jsdom": "^27.0.1",
     "sass": "^1.108.2",
-    "sass-loader": "^17.1.0",
     "snazzy": "^9.0.0",
     "standard": "^17.0.0",
-    "ts-jest": "^27.1.5",
+    "vite": "^8.4.0",
+    "vitest": "^4.0.0",
     "vuepress": "^2.0.0-rc.32"
   },
   "overrides": {
     "uuid": "^11.1.1",
     "serialize-javascript": "^7.0.5",
     "@tootallnate/once": "^2.0.1",
+    "@vue/test-utils": {
+      "js-beautify": {
+        "glob": "^14.0.2"
+      }
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.1"
+    },
     "@vue/component-compiler-utils": {
       "postcss": "^8.5.10"
     },
-    "brace-expansion": "5.0.9",
+    "brace-expansion": "^5.0.12",
     "nanoid": "^3.3.17"
   },
   "description": "The Cartographer App is used to provide placement information of zones of interest in (historical) documents. The first and foremost use case is the identification of bounding boxes of measures in music documents. It is a successor of the *Vertaktoid*, but other than that uses web technology and is thus platform independent. It optionally uses the *Measure Detector* for automatic recognition of measure positions, but allows manual correction of these results.",
-  "main": ".eslintrc.js",
+  "main": ".eslintrc.cjs",
   "directories": {
     "doc": "docs",
     "test": "tests"

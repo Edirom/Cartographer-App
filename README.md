@@ -67,7 +67,7 @@ available at: https://cartographer-app.zenmem.de/docs/
 
 ## Prerequisites
 
-**Node.js v20.0.0 or higher is required.** This project uses dependencies that mandate Node v20+. Using an older version of Node will result in installation errors.
+**Node.js v20.19.0 or higher is required.** The Vite build toolchain requires Node 20.19+.
 
 ## Project setup
 
@@ -81,20 +81,7 @@ cd cartographer-app
 ### Install Dependencies
 
 ```bash
-npm install
-```
-
-If you encounter peer dependency errors, use:
-
-```bash
-npm install --legacy-peer-deps
-```
-
-For a complete fresh install, try:
-
-```bash
-rm -rf node_modules package-lock.json
-npm install --legacy-peer-deps
+npm ci
 ```
 
 ### Run the web app in development
@@ -136,13 +123,8 @@ npm run test:lint
 npm run docs:dev
 ```
 
-VuePress prints the local documentation URL when the server is ready. The
-configured documentation path is `/myAppPlaceholder/docs/`. If port 8080 is
-already used by the web app, choose another port:
-
-```sh
-npm run docs:dev -- --port 8081
-```
+The docs server runs separately from the Vite app on port 8081. Open
+http://localhost:8081/myAppPlaceholder/docs/ (not the app's port 8080).
 
 Build the production documentation with:
 
@@ -154,7 +136,7 @@ The generated static site is written to `docs/.vuepress/dist/`.
 
 ### Customize configuration
 
-See [Configuration Reference](https://cli.vuejs.org/config/).
+See [Vite Configuration Reference](https://vite.dev/config/).
 
 ### Local development with GitHub authentication
 
@@ -174,7 +156,7 @@ See [Configuration Reference](https://cli.vuejs.org/config/).
    `.env.local` is gitignored, so your secret never gets committed.
 3. Install and run:
 ```sh
-   npm install
+   npm ci
    npm run serve
 ```
    The dev server proxies `/auth` to GitHub's token endpoint with the
@@ -189,7 +171,7 @@ The Rust core lives in `src-tauri/`; the frontend is the same Vue codebase.
 
 #### Prerequisites
 
-In addition to Node.js v20+:
+In addition to Node.js v20.19+:
 
 * **Rust** (stable) — install via [rustup](https://rustup.rs/)
 * **For Android builds additionally:**
@@ -281,12 +263,12 @@ flow described above.
 
 Desktop and Android builds have no same-origin docs server to fall back to
 (unlike the web/Docker deployment, where the footer's **Docs** link resolves
-to `<origin>/docs`). Set `VUE_APP_DOCS_URL` before running
+to `<origin>/docs`). Set `VITE_DOCS_URL` before running
 `npm run build` / `tauri build` / `android:build` to point the link at hosted
 docs instead:
 
 ```sh
-export VUE_APP_DOCS_URL=https://cartographer-app.zenmem.de/docs/
+export VITE_DOCS_URL=https://cartographer-app.zenmem.de/docs/
 ```
 
 The CI release workflow sets this automatically (see below); it only needs to

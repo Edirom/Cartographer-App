@@ -4,7 +4,7 @@
 
 <script>
 import OpenSeadragon from 'openseadragon'
-import * as Annotorious from '@recogito/annotorious-openseadragon'
+import Annotorious from '@recogito/annotorious-openseadragon'
 import '@recogito/annotorious-openseadragon/dist/annotorious.min.css'
 import { uuid } from '@/tools/uuid.js'
 

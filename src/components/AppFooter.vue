@@ -52,10 +52,16 @@ export default {
   computed: {
     docsUrl: function () {
       // Release builds (desktop installers, Android APK/AAB) have no same-origin
-      // docs server, so VUE_APP_DOCS_URL is injected at build time (see
-      // vue.config.js / .github/workflows/release.yml) to point at the hosted
-      // docs. Falls back to same-origin /docs for the web/Docker deployment.
-      return process.env.VUE_APP_DOCS_URL || (window.location.origin + '/docs')
+      // docs server, so VITE_DOCS_URL is injected at build time (see
+      // vite.config.js / .github/workflows/release.yml) to point at the hosted
+      // docs. During local development, VuePress runs separately from Vite.
+      if (import.meta.env.VITE_DOCS_URL) {
+        return import.meta.env.VITE_DOCS_URL
+      }
+      if (import.meta.env.DEV) {
+        return 'http://localhost:8081/myAppPlaceholder/docs/'
+      }
+      return window.location.origin + '/docs'
     },
     currentPage: function () {
       return this.$store.getters.currentPageIndexOneBased

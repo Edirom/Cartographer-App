@@ -1,7 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import '../public-path.js'
-
 
 const routes = [
   {
@@ -12,12 +10,12 @@ const routes = [
   {
     path: '/callback',
     name: 'callback',
-    component: () => import(/* webpackChunkName: "auth" */ '@/views/Auth.vue')
+    component: () => import('@/views/Auth.vue')
   }
 ]
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes
 })
 

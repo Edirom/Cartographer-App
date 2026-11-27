@@ -6,7 +6,7 @@ Defines the client-side routes for the application using Vue Router.
 
 ## Overview
 
-`src/router/index.js` creates the router instance with HTML5 history mode (`createWebHistory(process.env.BASE_URL)`) and registers the application routes.
+`src/router/index.js` creates the router instance with HTML5 history mode (`createWebHistory(import.meta.env.BASE_URL)`) and registers the application routes.
 
 ---
 
@@ -23,7 +23,6 @@ The `/callback` route is code-split (lazy-loaded) so its chunk is only fetched w
 
 ## Notes
 
-- `../public-path.js` is imported for correct asset base-path resolution (relevant for micro-frontend / sub-path deployments).
 - History mode is used, so the server must be configured to fall back to `index.html` for unknown paths.
 
 ---

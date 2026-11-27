@@ -2,7 +2,7 @@ import { createStore } from 'vuex'
 import authModule from '@/store/modules/auth.js'
 import notificationsModule from '@/store/modules/notifications.js'
 import { iiifManifest2mei, checkIiifManifest, getPageArray } from '@/tools/iiif.js'
-import { meiZone2annotorious, annotorious2meiZone, measureDetector2meiZone, generateMeasure, insertMeasure, deleteZone, setMultiRest, createNewMdiv, moveContentToMdiv, toggleAdditionalZone, addImportedPage, findZoneInsertionPositionForXmlZone, createAdditionalZone } from '@/tools/meiMappings.js'
+import { meiZone2annotorious, annotorious2meiZone, measureDetector2meiZone, generateMeasure, insertMeasure, deleteZone, setMultiRest, createNewMdiv, moveContentToMdiv, toggleAdditionalZone, addImportedPage } from '@/tools/meiMappings.js'
 import { uuid } from '@/tools/uuid.js'
 
 import { mode as allowedModes } from '@/store/constants.js'
@@ -730,7 +730,7 @@ export default createStore({
       let xmlDoc
       try {
         // Try to fetch template with correct path
-        const base = (process.env.BASE_URL || '/').replace(/\/$/, '')
+        const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
         const templateUrl = `${base}/assets/meiFileTemplate.xml`
         const templateResponse = await fetch(templateUrl)
         if (!templateResponse.ok) {

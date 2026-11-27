@@ -2,7 +2,7 @@
   "name": "docs",
   "private": true,
 "scripts": {
-    "docs:dev": "vuepress dev .",
+    "docs:dev": "vuepress dev . --port 8081",
     "docs:build": "vuepress build ."
   },
   "devDependencies": {

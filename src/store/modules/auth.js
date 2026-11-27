@@ -142,8 +142,8 @@ export default {
   actions: {
     /** Redirect the browser to the GitHub OAuth authorization page. */
     login () {
-      const clientId = process.env.GH_APP_CLIENT_ID      // was GH_APP_CLIENT_ID
-      const callbackUrl = process.env.GH_APP_CALL_BACK   // was GH_APP_CALL_BACK
+      const clientId = import.meta.env.GH_APP_CLIENT_ID
+      const callbackUrl = import.meta.env.GH_APP_CALL_BACK
       const state = generateOAuthState()
       setStoredOAuthState(state)
       const params = new URLSearchParams({
@@ -157,7 +157,7 @@ export default {
     /** GitHub Device Flow login for the native (Tauri) builds. */
     async loginDevice ({ commit, dispatch }) {
       const { invoke } = await import('@tauri-apps/api/core')
-      const clientId = process.env.GH_APP_CLIENT_ID
+      const clientId = import.meta.env.GH_APP_CLIENT_ID
       const dc = await invoke('gh_device_code', { clientId })
 
       commit('SET_DEVICE_PROMPT', { userCode: dc.user_code, uri: dc.verification_uri })
@@ -187,7 +187,7 @@ export default {
       // endpoint has no CORS support, so we call a same-origin /auth path that
       // nginx (or the dev proxy) forwards to GitHub with the client_id and
       // client_secret injected server-side — the secret never reaches the browser.
-      const res = await fetch(`${process.env.BASE_URL}auth?code=${encodeURIComponent(code)}`, {
+      const res = await fetch(`${import.meta.env.BASE_URL}auth?code=${encodeURIComponent(code)}`, {
         headers: { Accept: 'application/json' },
       })
       if (!res.ok) {

@@ -153,7 +153,7 @@ function resolveCollaborators () {
       console.warn('APP_COLLABORATORS is not a JSON array, showing default collaborators')
       return DEFAULT_COLLABORATORS
     }
-    const base = (process.env.BASE_URL || '/').replace(/\/$/, '')
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
     // Built from parts so the "/myAppPlaceholder" token never appears as a
     // contiguous literal here — the container's public-path sed pass would
     // otherwise rewrite it and corrupt this file.
@@ -179,7 +179,7 @@ export default {
   },
   computed: {
     appVersion () {
-      return process.env.VUE_APP_VERSION || ''
+      return import.meta.env.VITE_APP_VERSION || ''
     }
   },
   methods: {
