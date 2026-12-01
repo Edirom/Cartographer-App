@@ -6,7 +6,7 @@ name: npm audit
 
 on:
   push:
-    branches: [main]
+    branches: [dev]
     paths:
       - package.json
       - package-lock.json
