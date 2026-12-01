@@ -67,7 +67,7 @@ available at: https://cartographer-app.zenmem.de/docs/
 
 ## Prerequisites
 
-**Node.js v20.19.0 or higher is required.** The Vite build toolchain requires Node 20.19+.
+**Node.js v22.12.0 or higher is required.** The Vite build toolchain requires Node 22.12+.
 
 ## Project setup
 
@@ -171,7 +171,7 @@ The Rust core lives in `src-tauri/`; the frontend is the same Vue codebase.
 
 #### Prerequisites
 
-In addition to Node.js v20.19+:
+In addition to Node.js v22.12+:
 
 * **Rust** (stable) — install via [rustup](https://rustup.rs/)
 * **For Android builds additionally:**

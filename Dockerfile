@@ -13,7 +13,7 @@ COPY . .
 # ---- 2) Build frontend (SPA) ----
 FROM base AS build-app
 
-# Build-time only: vite.config.js inlines the public values into the bundle.
+# Build-time only: vite.config.mjs inlines the public values into the bundle.
 # They hold placeholder strings that 40-create-ghcred.sh replaces with real
 # values at container start. NOTE: the runtime stage below declares variables
 # with the SAME names — there they carry the real values. The stages are

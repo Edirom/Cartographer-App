@@ -53,7 +53,7 @@ export default {
     docsUrl: function () {
       // Release builds (desktop installers, Android APK/AAB) have no same-origin
       // docs server, so VITE_DOCS_URL is injected at build time (see
-      // vite.config.js / .github/workflows/release.yml) to point at the hosted
+      // vite.config.mjs / .github/workflows/release.yml) to point at the hosted
       // docs. During local development, VuePress runs separately from Vite.
       if (import.meta.env.VITE_DOCS_URL) {
         return import.meta.env.VITE_DOCS_URL
