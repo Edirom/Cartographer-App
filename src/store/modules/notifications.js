@@ -4,7 +4,7 @@ export default {
   namespaced: true,
 
   state: () => ({
-    items: [], // { id, message, type }
+    items: [] // { id, message, type }
   }),
 
   mutations: {
@@ -13,7 +13,7 @@ export default {
     },
     REMOVE (state, id) {
       state.items = state.items.filter(n => n.id !== id)
-    },
+    }
   },
 
   actions: {
@@ -33,10 +33,10 @@ export default {
     },
     dismiss ({ commit }, id) {
       commit('REMOVE', id)
-    },
+    }
   },
 
   getters: {
-    notifications: state => state.items,
-  },
+    notifications: state => state.items
+  }
 }

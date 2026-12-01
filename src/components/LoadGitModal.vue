@@ -187,20 +187,20 @@ export default {
       branchFilter: '',
       importing: false,
       loadError: null,
-      mode: 'mei',   // 'mei' | 'images'
+      mode: 'mei' // 'mei' | 'images'
     }
   },
   computed: {
-    currentRepo ()      { return this.$store.getters['auth/selectedRepo'] },
-    loadingRepos ()     { return this.$store.getters['auth/loadingRepos'] },
-    loadingContents ()  { return this.$store.getters['auth/loadingContents'] },
-    repos ()            { return this.$store.getters['auth/repos'] },
-    contents ()         { return this.$store.getters['auth/repoContents'] },
-    currentPath ()      { return this.$store.getters['auth/currentRepoPath'] },
-    selectedFile ()     { return this.$store.getters['auth/selectedFile'] },
-    branches ()         { return this.$store.getters['auth/branches'] },
-    selectedBranch ()   { return this.$store.getters['auth/selectedBranch'] },
-    loadingBranches ()  { return this.$store.getters['auth/loadingBranches'] },
+    currentRepo () { return this.$store.getters['auth/selectedRepo'] },
+    loadingRepos () { return this.$store.getters['auth/loadingRepos'] },
+    loadingContents () { return this.$store.getters['auth/loadingContents'] },
+    repos () { return this.$store.getters['auth/repos'] },
+    contents () { return this.$store.getters['auth/repoContents'] },
+    currentPath () { return this.$store.getters['auth/currentRepoPath'] },
+    selectedFile () { return this.$store.getters['auth/selectedFile'] },
+    branches () { return this.$store.getters['auth/branches'] },
+    selectedBranch () { return this.$store.getters['auth/selectedBranch'] },
+    loadingBranches () { return this.$store.getters['auth/loadingBranches'] },
     filteredRepos () {
       const f = this.repoFilter.toLowerCase().trim()
       return f ? this.repos.filter(r => r.full_name.toLowerCase().includes(f)) : this.repos
@@ -219,7 +219,7 @@ export default {
     imageCountInCurrentFolder () {
       const IMAGE_RE = /\.(jpe?g|png|gif|webp|bmp|tiff?)$/i
       return this.contents.filter(item => item.type === 'file' && IMAGE_RE.test(item.name)).length
-    },
+    }
   },
   async mounted () {
     if (this.repos.length === 0) {
@@ -289,8 +289,8 @@ export default {
       } finally {
         this.importing = false
       }
-    },
-  },
+    }
+  }
 }
 </script>
 

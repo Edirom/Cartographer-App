@@ -7,7 +7,7 @@ import { uuid } from '@/tools/uuid.js'
 
 import { mode as allowedModes } from '@/store/constants.js'
 
-const MAX_HISTORY = 50  // Maximum number of undo states to keep
+const MAX_HISTORY = 50 // Maximum number of undo states to keep
 const parser = new DOMParser()
 const serializer = new XMLSerializer()
 
@@ -30,7 +30,7 @@ function parseGithubRawUrl (target) {
     owner: match[1],
     repo: match[2],
     ref: match[3],
-    path: match[4],
+    path: match[4]
   }
 }
 
@@ -43,134 +43,130 @@ const formatXml = (xmlString) => {
   const tab = '  '
   let formatted = ''
   let indent = 0
-  
+
   // Split on tags and process
   xmlString.match(/(<[^>]+>|[^<]+)/g)?.forEach(node => {
     node = node.trim()
     if (!node) return
-    
+
     // Skip text nodes that are only whitespace
     if (!node.startsWith('<')) return
-    
+
     // Closing tag - decrease indent before adding
     if (node.startsWith('</')) {
       indent = Math.max(0, indent - 1)
       formatted += tab.repeat(indent) + node + '\n'
-    }
     // Self-closing or opening tag
-    else if (node.endsWith('/>')) {
+    } else if (node.endsWith('/>')) {
       formatted += tab.repeat(indent) + node + '\n'
-    }
     // Opening tag - add then increase indent
-    else if (node.startsWith('<') && !node.startsWith('<?')) {
+    } else if (node.startsWith('<') && !node.startsWith('<?')) {
       formatted += tab.repeat(indent) + node + '\n'
       indent++
-    }
     // XML declaration
-    else {
+    } else {
       formatted += node + '\n'
     }
   })
-  
+
   return formatted.trim()
 }
 
-let historySaveTimeout = null  // For debouncing history saves
+let historySaveTimeout = null // For debouncing history saves
 
 /**
  * Helper function to save current xmlDoc state to history
  * Debounced to prevent multiple saves within 50ms (batches changes from multiple mutations)
  * @param {Object} state - Vuex state
  */
-function saveToHistory(state) {
+function saveToHistory (state) {
   if (state.xmlDoc === null) return
-  
+
   // Clear any pending save
   if (historySaveTimeout) {
     clearTimeout(historySaveTimeout)
   }
-  
+
   // Schedule save for after other mutations finish
   historySaveTimeout = setTimeout(() => {
     // Remove any future states if we're not at the end of history
     if (state.historyIndex < state.history.length - 1) {
       state.history = state.history.slice(0, state.historyIndex + 1)
     }
-    
+
     // Save current state and move history pointer forward
     state.history.push(state.xmlDoc.cloneNode(true))
     state.historyIndex = state.history.length - 1
-    
+
     // Limit history size to prevent memory bloat
     if (state.history.length > MAX_HISTORY) {
       state.history.shift()
       state.historyIndex--
     }
-    
+
     historySaveTimeout = null
   }, 50)
 }
 
-function getDefaultState() {
+function getDefaultState () {
   return {
-      xmlDoc: null,                  // The loaded MEI XML document (DOM)
-      currentMdiv: null,            // The currently selected movement (mdiv)
-      nextMdiv: null,                // The next mdiv to be created (if applicable)  
-      previousMdiv: null,            // The previous mdiv (if applicable)
-      pages: [],                     // Array of page objects (from MEI or IIIF)
-      currentPage: -1,               // Index of the currently selected page
-      history: [],                   // Array of xmlDoc states for undo/redo
-      historyIndex: -1,              // Current position in history
-      showLoadXMLModal: false,       // Show/hide modal for loading XML files
-      showLoadIIIFModal: false,      // Show/hide modal for loading IIIF manifests
-      showLoadLocalImage: false,     // Show/hide modal for loading local images
-      showMeasureModal: false,       // Show/hide modal for editing measure labels/numbers
-      showMdivModal: false,          // Show/hide modal for movement (mdiv) management
-      showPagesModal: false,         // Show/hide modal for page management
-      showPageImportModal: false,    // Show/hide modal for importing pages/images
-      showAboutModal: false,         // Show/hide the About/info modal
-      showMeasureList: false,        // Show/hide the measure list panel
-      loading: false,                // Indicates if the app is currently loading data
-      processing: false,             // Indicates if the app is processing data
-      pageDimension: [],             // Array of [width, height] for each page
-      mode: allowedModes.selection,  // Current editor mode (selection, manualRect, etc.)
-      existingMusicMode: false,      // True if working with existing music content
-      selectedZoneId: null,          // xml:id of the currently selected zone
-      hoveredZoneId: null,           // xml:id of the currently hovered zone
-      currentMdivId: null,           // xml:id of the currently selected mdiv
-      totalZones: 0,                 // Total number of zones in the document
-      resultingArray: [],            // Generic array for storing results (usage varies)
-      deleteZoneId: null,            // xml:id of the zone to be deleted
-      anno: null,                    // Current annotation object (Annotorious)
-      canvases: [],                  // IIIF canvases (if loaded)
-      importingImages: [],           // Array of images being imported (with status)
-      currentMeasureId: null,        // xml:id of the currently selected measure
-      infoJson: [],                   // Array of IIIF info.json URLs for canvases
-      newFirstMeasure: "",            // The first measure of the old mdiv for selecting a new mdiv
-      oldMdiv : null,                 // The old mdiv that is being moved from  
-      selectedMdiv: null,             // The mdiv that is selected in the mdiv modal
-      currentMdiv: null,              // The current mdiv that contains the current measure
-      insertMdivup: false,            // True if the new mdiv is to be inserted before the current mdiv
-      currentMeasure: null,           // The current measure object 
-      additionMeasure: false,         // True if an additional measure is being added (to prevent recursion)
-      showLoadGitModal: false,        // Show/hide modal for loading from GitHub
-      showCommitModal: false,         // Show/hide modal for committing to GitHub
-      githubFile: null,               // Currently loaded GitHub file { owner, repo, path, sha }
-      importedGithubUrlMap: null,     // Blob URL map for locally uploaded GitHub image MEIs
-      localImagePages: [],            // Store references to local image pages to prevent garbage collection of blob URLs
-      showImageMismatchModal: false,  // Show/hide modal for image mismatch warnings
-      missingImages: [],              // Array of image paths referenced in MEI but not found
-      unreferencedImages: [],         // Array of loaded images not referenced in MEI
-      originalMeiGraphicCount: 0,     // Store original MEI's graphic count for verification
+    xmlDoc: null, // The loaded MEI XML document (DOM)
+    currentMdiv: null, // The currently selected movement (mdiv)
+    nextMdiv: null, // The next mdiv to be created (if applicable)
+    previousMdiv: null, // The previous mdiv (if applicable)
+    pages: [], // Array of page objects (from MEI or IIIF)
+    currentPage: -1, // Index of the currently selected page
+    history: [], // Array of xmlDoc states for undo/redo
+    historyIndex: -1, // Current position in history
+    showLoadXMLModal: false, // Show/hide modal for loading XML files
+    showLoadIIIFModal: false, // Show/hide modal for loading IIIF manifests
+    showLoadLocalImage: false, // Show/hide modal for loading local images
+    showMeasureModal: false, // Show/hide modal for editing measure labels/numbers
+    showMdivModal: false, // Show/hide modal for movement (mdiv) management
+    showPagesModal: false, // Show/hide modal for page management
+    showPageImportModal: false, // Show/hide modal for importing pages/images
+    showAboutModal: false, // Show/hide the About/info modal
+    showMeasureList: false, // Show/hide the measure list panel
+    loading: false, // Indicates if the app is currently loading data
+    processing: false, // Indicates if the app is processing data
+    pageDimension: [], // Array of [width, height] for each page
+    mode: allowedModes.selection, // Current editor mode (selection, manualRect, etc.)
+    existingMusicMode: false, // True if working with existing music content
+    selectedZoneId: null, // xml:id of the currently selected zone
+    hoveredZoneId: null, // xml:id of the currently hovered zone
+    currentMdivId: null, // xml:id of the currently selected mdiv
+    totalZones: 0, // Total number of zones in the document
+    resultingArray: [], // Generic array for storing results (usage varies)
+    deleteZoneId: null, // xml:id of the zone to be deleted
+    anno: null, // Current annotation object (Annotorious)
+    canvases: [], // IIIF canvases (if loaded)
+    importingImages: [], // Array of images being imported (with status)
+    currentMeasureId: null, // xml:id of the currently selected measure
+    infoJson: [], // Array of IIIF info.json URLs for canvases
+    newFirstMeasure: '', // The first measure of the old mdiv for selecting a new mdiv
+    oldMdiv: null, // The old mdiv that is being moved from
+    selectedMdiv: null, // The mdiv that is selected in the mdiv modal
+    insertMdivup: false, // True if the new mdiv is to be inserted before the current mdiv
+    currentMeasure: null, // The current measure object
+    additionMeasure: false, // True if an additional measure is being added (to prevent recursion)
+    showLoadGitModal: false, // Show/hide modal for loading from GitHub
+    showCommitModal: false, // Show/hide modal for committing to GitHub
+    githubFile: null, // Currently loaded GitHub file { owner, repo, path, sha }
+    importedGithubUrlMap: null, // Blob URL map for locally uploaded GitHub image MEIs
+    localImagePages: [], // Store references to local image pages to prevent garbage collection of blob URLs
+    showImageMismatchModal: false, // Show/hide modal for image mismatch warnings
+    missingImages: [], // Array of image paths referenced in MEI but not found
+    unreferencedImages: [], // Array of loaded images not referenced in MEI
+    originalMeiGraphicCount: 0 // Store original MEI's graphic count for verification
   }
 }
 
 export default createStore({
   modules: {
     auth: authModule,
-    notifications: notificationsModule,
+    notifications: notificationsModule
   },
-    state: getDefaultState(),
+  state: getDefaultState(),
   /**
  * Vuex mutations for managing application state.
  * Each mutation updates a specific part of the state in response to actions or UI events.
@@ -216,114 +212,113 @@ export default createStore({
  * - PREVIOUS_MDIV: Set the previous mdiv object.
  */
   mutations: {
-    RESET_STATE(state) {
-        Object.assign(state, getDefaultState())
-      },
-    UNDO(state) {
+    RESET_STATE (state) {
+      Object.assign(state, getDefaultState())
+    },
+    UNDO (state) {
       if (state.historyIndex > 0) {
         state.historyIndex--
         state.xmlDoc = state.history[state.historyIndex].cloneNode(true)
       }
     },
-    REDO(state) {
+    REDO (state) {
       if (state.historyIndex < state.history.length - 1) {
         state.historyIndex++
         state.xmlDoc = state.history[state.historyIndex].cloneNode(true)
       }
     },
-    TOGGLE_LOADXML_MODAL(state) {
+    TOGGLE_LOADXML_MODAL (state) {
       state.showLoadXMLModal = !state.showLoadXMLModal
     },
-    TOGGLE_LOADIIIF_MODAL(state) {
+    TOGGLE_LOADIIIF_MODAL (state) {
       state.showLoadIIIFModal = !state.showLoadIIIFModal
     },
-    TOGGLE_LOADGIT_MODAL(state) {
+    TOGGLE_LOADGIT_MODAL (state) {
       state.showLoadGitModal = !state.showLoadGitModal
     },
-    TOGGLE_COMMIT_MODAL(state) {
+    TOGGLE_COMMIT_MODAL (state) {
       state.showCommitModal = !state.showCommitModal
     },
-    TOGGLE_LOADLOCALIMAGE_MODAL(state, value) {
+    TOGGLE_LOADLOCALIMAGE_MODAL (state, value) {
       if (value !== undefined) {
         state.showLoadLocalImage = value
       } else {
         state.showLoadLocalImage = !state.showLoadLocalImage
       }
     },
-    TOGGLE_MEASURE_MODAL(state) {
+    TOGGLE_MEASURE_MODAL (state) {
       state.showMeasureModal = !state.showMeasureModal
     },
-    TOGGLE_PAGES_MODAL(state) {
+    TOGGLE_PAGES_MODAL (state) {
       state.showPagesModal = !state.showPagesModal
     },
-    TOGGLE_PAGE_IMPORT_MODAL(state) {
+    TOGGLE_PAGE_IMPORT_MODAL (state) {
       state.showPageImportModal = !state.showPageImportModal
     },
-    TOGGLE_MDIV_MODAL(state) {
+    TOGGLE_MDIV_MODAL (state) {
       state.showMdivModal = !state.showMdivModal
     },
-    TOGGLE_ABOUT_MODAL(state) {
+    TOGGLE_ABOUT_MODAL (state) {
       state.showAboutModal = !state.showAboutModal
     },
-    HIDE_MODALS(state) {
+    HIDE_MODALS (state) {
       state.showMeasureModal = false
       state.showMdivModal = false
       state.showLoadLocalImage = false
     },
-    TOGGLE_MEASURE_LIST(state) {
+    TOGGLE_MEASURE_LIST (state) {
       state.showMeasureList = !state.showMeasureList
     },
-    SET_ANNO(state, anno) {
+    SET_ANNO (state, anno) {
       state.anno = anno
     },
-    SET_GITHUB_FILE(state, fileInfo) {
+    SET_GITHUB_FILE (state, fileInfo) {
       state.githubFile = fileInfo
     },
-    CLEAR_GITHUB_FILE(state) {
+    CLEAR_GITHUB_FILE (state) {
       state.githubFile = null
     },
-    SET_IMPORTED_GITHUB_URL_MAP(state, urlMap) {
+    SET_IMPORTED_GITHUB_URL_MAP (state, urlMap) {
       state.importedGithubUrlMap = urlMap
     },
-    CLEAR_IMPORTED_GITHUB_URL_MAP(state) {
+    CLEAR_IMPORTED_GITHUB_URL_MAP (state) {
       state.importedGithubUrlMap = null
     },
-    SET_XML_DOC(state, xmlDoc) {
+    SET_XML_DOC (state, xmlDoc) {
       state.xmlDoc = xmlDoc
       state.currentPage = 0
       // Initialize history when loading new XML document
       state.history = [xmlDoc.cloneNode(true)]
       state.historyIndex = 0
     },
-    SET_PAGES(state, pageArray) {
+    SET_PAGES (state, pageArray) {
       state.pages = pageArray
     },
-    SET_LOCAL_IMAGE_PAGES(state, pages) {
+    SET_LOCAL_IMAGE_PAGES (state, pages) {
       // Store references to local image pages to prevent blob URL garbage collection
       state.localImagePages = pages
     },
-    SET_CURRENT_PAGE(state, i) {
+    SET_CURRENT_PAGE (state, i) {
       if (i > -1 && i < state.pages.length) {
         state.currentPage = i
       }
     },
-    SET_TOTAL_ZONES_COUNT(state, j) {
+    SET_TOTAL_ZONES_COUNT (state, j) {
       state.totalZones = state.totalZones + j
     },
-    SET_LOADING(state, bool) {
+    SET_LOADING (state, bool) {
       state.loading = bool
     },
-    SET_PROCESSING(state, bool) {
+    SET_PROCESSING (state, bool) {
       state.processing = bool
     },
-    SELECT_ZONE(state, id) {
+    SELECT_ZONE (state, id) {
       state.selectedZoneId = id
     },
-    HOVER_ZONE(state, id) {
+    HOVER_ZONE (state, id) {
       state.hoveredZoneId = id
     },
-    CREATE_ZONE_FROM_ANNOTORIOUS(state, annot) {
-
+    CREATE_ZONE_FROM_ANNOTORIOUS (state, annot) {
       if (state.mode !== allowedModes.selection) {
         saveToHistory(state)
         const xmlDoc = state.xmlDoc.cloneNode(true)
@@ -334,7 +329,6 @@ export default createStore({
         surface.appendChild(zone)
         const measure = generateMeasure()
         if (state.existingMusicMode) {
-
           // standard mode -> add zone to first measure without zone
           if (state.mode === allowedModes.manualRect) {
             const lastMeasureWithoutZone = xmlDoc.querySelector('music measure:not([facs])')
@@ -357,14 +351,13 @@ export default createStore({
             state.additionMeasure = true
             insertMeasure(xmlDoc, measure, state, zone, state.currentPage)
             state.additionMeasure = false
-           }
+          }
         }
 
         state.xmlDoc = xmlDoc
-        
       }
     },
-    CREATE_ZONES_FROM_MEASURE_DETECTOR_ON_PAGE(state, { rects, pageIndex }) {
+    CREATE_ZONES_FROM_MEASURE_DETECTOR_ON_PAGE (state, { rects, pageIndex }) {
       saveToHistory(state)
       const xmlDoc = state.xmlDoc.cloneNode(true)
       const index = pageIndex + 1 // pageIndex is expected to be zero-based
@@ -388,7 +381,7 @@ export default createStore({
 
       state.xmlDoc = xmlDoc
     },
-    UPDATE_ZONE_FROM_ANNOTORIOUS(state, annot) {
+    UPDATE_ZONE_FROM_ANNOTORIOUS (state, annot) {
       saveToHistory(state)
       const xmlDoc = state.xmlDoc.cloneNode(true)
       const newZone = annotorious2meiZone(annot)
@@ -405,15 +398,15 @@ export default createStore({
 
       state.xmlDoc = xmlDoc
     },
-    SET_MODE(state, mode) {
+    SET_MODE (state, mode) {
       if (mode in allowedModes) {
         state.mode = mode
       }
     },
-    TOGGLE_EXISTING_MUSIC_MODE(state) {
+    TOGGLE_EXISTING_MUSIC_MODE (state) {
       state.existingMusicMode = !state.existingMusicMode
     },
-    SET_CURRENT_MEASURE_ID(state, id) {
+    SET_CURRENT_MEASURE_ID (state, id) {
       if (id === null) {
         state.currentMeasureId = null
       } else {
@@ -424,41 +417,41 @@ export default createStore({
         state.currentMeasureId = measure.getAttribute('xml:id')
       }
     },
-    SET_CURRENT_MEASURE_LABEL(state, val) {
-      if (!state.currentMeasureId) return;
+    SET_CURRENT_MEASURE_LABEL (state, val) {
+      if (!state.currentMeasureId) return
 
       saveToHistory(state)
-      const xmlDoc = state.xmlDoc.cloneNode(true);
+      const xmlDoc = state.xmlDoc.cloneNode(true)
       const measure = [...xmlDoc.querySelectorAll('measure')]
-        .find(m => m.getAttribute('xml:id') === state.currentMeasureId);
-      if (!measure) return;
+        .find(m => m.getAttribute('xml:id') === state.currentMeasureId)
+      if (!measure) return
 
       if (val == null) {
-        measure.removeAttribute('label');
+        measure.removeAttribute('label')
       } else {
-        measure.setAttribute('label', String(val));
+        measure.setAttribute('label', String(val))
       }
 
-      state.xmlDoc = xmlDoc; // commit the modified clone
+      state.xmlDoc = xmlDoc // commit the modified clone
     },
-    SET_CURRENT_MEASURE_MULTI_REST(state, val) {
+    SET_CURRENT_MEASURE_MULTI_REST (state, val) {
       if (state.currentMeasureId !== null) {
         saveToHistory(state)
-        const xmlDoc = state.xmlDoc.cloneNode(true);
+        const xmlDoc = state.xmlDoc.cloneNode(true)
         const measure = [...xmlDoc.querySelectorAll('measure')]
-          .find(m => m.getAttribute('xml:id') === state.currentMeasureId);
-        if (measure) setMultiRest(measure, val);
-        state.xmlDoc = xmlDoc; // replace state with the modified clone
+          .find(m => m.getAttribute('xml:id') === state.currentMeasureId)
+        if (measure) setMultiRest(measure, val)
+        state.xmlDoc = xmlDoc // replace state with the modified clone
       }
     },
-    SET_PAGE_LABEL(state, { index, val }) {
+    SET_PAGE_LABEL (state, { index, val }) {
       saveToHistory(state)
       const xmlDoc = state.xmlDoc.cloneNode(true)
       const surface = xmlDoc.querySelectorAll('surface')[index]
       surface.setAttribute('label', val)
       state.xmlDoc = xmlDoc
     },
-    SET_CURRENT_MDIV_LABEL(state, val) {
+    SET_CURRENT_MDIV_LABEL (state, val) {
       if (state.currentMdivId !== null && state.xmlDoc !== null) {
         saveToHistory(state)
         const xmlDoc = state.xmlDoc.cloneNode(true)
@@ -470,7 +463,7 @@ export default createStore({
         state.xmlDoc = xmlDoc
       }
     },
-    CREATE_NEW_MDIV(state) {
+    CREATE_NEW_MDIV (state) {
       saveToHistory(state)
       const xmlDoc = state.xmlDoc.cloneNode(true)
       state.currentMdivId = createNewMdiv(xmlDoc, state.currentMdivId)
@@ -479,16 +472,15 @@ export default createStore({
 
       state.xmlDoc = xmlDoc
     },
-    SELECT_MDIV(state, selectedMdiv) {
-        const xmlDoc = state.xmlDoc.cloneNode(true)
-        const mdivs = [...state.xmlDoc.querySelectorAll('mdiv')]
-        state.currentMdiv = mdivs.find(mdiv => {
-        const measures = Array.from(mdiv.getElementsByTagName('measure'));
-        return measures.find(measure => measure.getAttribute('xml:id') === state.currentMeasureId);
-      });
-       state.selectedMdiv = mdivs.find(mdiv =>mdiv.getAttribute("xml:id") === selectedMdiv)
+    SELECT_MDIV (state, selectedMdiv) {
+      const xmlDoc = state.xmlDoc.cloneNode(true)
+      const mdivs = [...state.xmlDoc.querySelectorAll('mdiv')]
+      state.currentMdiv = mdivs.find(mdiv => {
+        const measures = Array.from(mdiv.getElementsByTagName('measure'))
+        return measures.find(measure => measure.getAttribute('xml:id') === state.currentMeasureId)
+      })
+      state.selectedMdiv = mdivs.find(mdiv => mdiv.getAttribute('xml:id') === selectedMdiv)
 
-      
       if (state.currentMeasureId !== null) {
         saveToHistory(state)
         moveContentToMdiv(xmlDoc, state.currentMeasureId, selectedMdiv, state)
@@ -496,21 +488,21 @@ export default createStore({
         state.xmlDoc = xmlDoc
       }
     },
-    SET_CURRENT_MDIV(state, id) {
+    SET_CURRENT_MDIV (state, id) {
       state.currentMdivId = id
     },
-    REGISTER_IMAGE_IMPORT(state, { url, index }) {
+    REGISTER_IMAGE_IMPORT (state, { url, index }) {
       state.importingImages[index] = { index, url, width: null, height: null, status: 'loading' }
     },
-    RECEIVE_IMAGE_IMPORT(state, { url, index, json }) {
+    RECEIVE_IMAGE_IMPORT (state, { url, index, json }) {
       state.importingImages[index].status = 'success'
       state.importingImages[index].width = json.width
       state.importingImages[index].height = json.height
     },
-    FAILED_IMAGE_IMPORT(state, { url, index }) {
+    FAILED_IMAGE_IMPORT (state, { url, index }) {
       state.importingImages[index].status = 'failed'
     },
-    ACCEPT_IMAGE_IMPORTS(state) {
+    ACCEPT_IMAGE_IMPORTS (state) {
       saveToHistory(state)
       const xmlDoc = state.xmlDoc.cloneNode(true)
       state.importingImages.forEach(page => {
@@ -522,44 +514,44 @@ export default createStore({
       state.showPagesImportModal = false
       state.xmlDoc = xmlDoc
     },
-    DELETE_ZONE(state, id) {
+    DELETE_ZONE (state, id) {
       saveToHistory(state)
       const xmlDoc = state.xmlDoc.cloneNode(true)
       deleteZone(xmlDoc, id, state)
       state.xmlDoc = xmlDoc
     },
-    TOGGLE_ADDITIONAL_ZONE(state, id) {
+    TOGGLE_ADDITIONAL_ZONE (state, id) {
       saveToHistory(state)
       const xmlDoc = state.xmlDoc.cloneNode(true)
       toggleAdditionalZone(xmlDoc, id, state)
       state.xmlDoc = xmlDoc
     },
-    CANCEL_IMAGE_IMPORTS(state) {
+    CANCEL_IMAGE_IMPORTS (state) {
       state.importingImages = []
       state.showPagesImportModal = false
     },
-    CURRENT_MDIV(state, mdiv) {
+    CURRENT_MDIV (state, mdiv) {
       state.currentMdiv = mdiv
     },
-    NEXT_MDIV(state, mdiv) {
+    NEXT_MDIV (state, mdiv) {
       state.nextMdiv = mdiv
     },
-    PREVIOUS_MDIV(state, mdiv) {
+    PREVIOUS_MDIV (state, mdiv) {
       state.previousMdiv = mdiv
     },
-    TOGGLE_IMAGE_MISMATCH_MODAL(state) {
+    TOGGLE_IMAGE_MISMATCH_MODAL (state) {
       state.showImageMismatchModal = !state.showImageMismatchModal
     },
-    SET_IMAGE_MISMATCHES(state, { missing, unreferenced }) {
+    SET_IMAGE_MISMATCHES (state, { missing, unreferenced }) {
       state.missingImages = missing || []
       state.unreferencedImages = unreferenced || []
     },
-    SHOW_IMAGE_MISMATCH_MODAL(state, { missing, unreferenced }) {
+    SHOW_IMAGE_MISMATCH_MODAL (state, { missing, unreferenced }) {
       state.missingImages = missing || []
       state.unreferencedImages = unreferenced || []
       state.showImageMismatchModal = true
     },
-    HIDE_IMAGE_MISMATCH_MODAL(state) {
+    HIDE_IMAGE_MISMATCH_MODAL (state) {
       state.showImageMismatchModal = false
       state.missingImages = []
       state.unreferencedImages = []
@@ -607,7 +599,7 @@ export default createStore({
  * - cancelImageImports: Cancels all pending image imports and hides the import modal.
  */
   actions: {
-    async revokeGithubBlobUrls({ state, commit }) {
+    async revokeGithubBlobUrls ({ state, commit }) {
       if (state.githubFile && state.githubFile.urlMap) {
         revokeBlobUrls(state.githubFile.urlMap)
       }
@@ -617,7 +609,7 @@ export default createStore({
       }
       commit('CLEAR_GITHUB_FILE')
     },
-    async resolveLocalGithubImageUrls({ state, commit, dispatch }, mei) {
+    async resolveLocalGithubImageUrls ({ state, commit, dispatch }, mei) {
       const graphics = [...mei.querySelectorAll('graphic[target]')]
       const urlMap = {}
       await Promise.all(graphics.map(async graphic => {
@@ -630,11 +622,15 @@ export default createStore({
             const repo = { owner: parsed.owner, name: parsed.repo }
             const { bytes, name } = await dispatch('auth/getImageContent', { repo, path: parsed.path })
             const ext = name.split('.').pop().toLowerCase()
-            const mime = (ext === 'jpg' || ext === 'jpeg') ? 'image/jpeg'
-              : ext === 'png' ? 'image/png'
-              : ext === 'gif' ? 'image/gif'
-              : ext === 'webp' ? 'image/webp'
-              : 'application/octet-stream'
+            const mime = (ext === 'jpg' || ext === 'jpeg')
+              ? 'image/jpeg'
+              : ext === 'png'
+                ? 'image/png'
+                : ext === 'gif'
+                  ? 'image/gif'
+                  : ext === 'webp'
+                    ? 'image/webp'
+                    : 'application/octet-stream'
             blob = new Blob([bytes], { type: mime })
           } else {
             const response = await fetch(target)
@@ -654,78 +650,75 @@ export default createStore({
         commit('CLEAR_IMPORTED_GITHUB_URL_MAP')
       }
     },
-    async resetAll({ dispatch, commit }) {
+    async resetAll ({ dispatch, commit }) {
       await dispatch('revokeGithubBlobUrls')
       commit('RESET_STATE')
     },
-    undo({ commit }) {
+    undo ({ commit }) {
       commit('UNDO')
     },
-    redo({ commit }) {
+    redo ({ commit }) {
       commit('REDO')
     },
-    toggleLoadXMLModal({ commit }) {
+    toggleLoadXMLModal ({ commit }) {
       commit('TOGGLE_LOADXML_MODAL')
     },
-    toggleLoadIIIFModal({ commit }) {
+    toggleLoadIIIFModal ({ commit }) {
       commit('TOGGLE_LOADIIIF_MODAL')
     },
-    toggleLoadLocalImage({ commit }) {
+    toggleLoadLocalImage ({ commit }) {
       commit('TOGGLE_LOADLOCALIMAGE_MODAL')
     },
-    toggleMeasureModal({ commit }) {
+    toggleMeasureModal ({ commit }) {
       commit('TOGGLE_MEASURE_MODAL')
     },
-    togglePagesModal({ commit }) {
+    togglePagesModal ({ commit }) {
       commit('TOGGLE_PAGES_MODAL')
     },
-    togglePageImportModal({ commit }) {
+    togglePageImportModal ({ commit }) {
       commit('TOGGLE_PAGE_IMPORT_MODAL')
     },
-    toggleMdivModal({ commit }) {
+    toggleMdivModal ({ commit }) {
       commit('TOGGLE_MDIV_MODAL')
     },
-    toggleMdivModal({ commit }) {
-      commit('TOGGLE_MDIV_MODAL')
-    },
-    toggleAboutModal({ commit }) {
+    toggleAboutModal ({ commit }) {
       commit('TOGGLE_ABOUT_MODAL')
     },
     toggleLoadGitModal ({ commit }) {
       commit('TOGGLE_LOADGIT_MODAL')
     },
-    toggleMeasureList({ commit }) {
+    toggleMeasureList ({ commit }) {
       commit('TOGGLE_MEASURE_LIST')
     },
-    async addLocalImagePages({ commit, dispatch, state }, input) {
+    async addLocalImagePages ({ commit, dispatch, state }, input) {
       // Handle both old format (pages directly) and new format ({pages, originalMei})
       // NOTE: do NOT fall back to state.xmlDoc — local image loads are always a fresh
       // start and should never be validated against a previously-loaded MEI.
       const pages = input.pages || input
       const originalMei = input.originalMei || null
-      
+
       // Check if no images were selected
       if (!pages || pages.length === 0) {
         commit('SET_LOADING', false)
         commit('SET_PROCESSING', false)
-        commit('SHOW_IMAGE_MISMATCH_MODAL', { 
-          missing: ['No images were selected from the folder'], 
-          unreferenced: [] 
+        commit('SHOW_IMAGE_MISMATCH_MODAL', {
+          missing: ['No images were selected from the folder'],
+          unreferenced: []
         })
         return
       }
-      
+
       // Store the original MEI's graphic count for verification
       const originalGraphicCount = originalMei ? originalMei.querySelectorAll('graphic').length : 0
       state.originalMeiGraphicCount = originalGraphicCount
-      
+
       // Import uuid utility for consistent ID generation with IIIF
       const { uuid } = await import('@/tools/uuid.js')
-      
+
       // Create a complete MEI document with proper facsimile structure for local images
       // This ensures consistency with IIIF-generated MEI files
       const parser = new DOMParser()
-      
+
       // Load the standard MEI template to ensure consistency with IIIF
       let xmlDoc
       try {
@@ -759,7 +752,7 @@ export default createStore({
 </mei>`
         xmlDoc = parser.parseFromString(meiTemplate, 'text/xml')
       }
-      
+
       // Set or update title in meiHead (with null checking)
       const titleElem = xmlDoc.querySelector('meiHead titleStmt > title')
       if (titleElem) {
@@ -772,32 +765,32 @@ export default createStore({
           titleElem.textContent = 'Local Images'
         }
       }
-      
+
       // Set root MEI element attributes to match IIIF format
       const rootMei = xmlDoc.documentElement
       rootMei.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:id', 'm' + uuid())
-      
+
       // Ensure music element has meiversion attribute
       const musicElem = xmlDoc.querySelector('music')
       if (musicElem && !musicElem.getAttribute('meiversion')) {
         musicElem.setAttribute('meiversion', '5.0.0-dev')
       }
-      
+
       // Extract surface IDs for pb references
       const surfaceIds = []
-      
+
       // Add surfaces with proper UUID-based IDs and coordinate attributes
       const facsimile = xmlDoc.querySelector('facsimile')
       if (!facsimile) {
         console.error('MEI document missing facsimile element')
         return
       }
-      
+
       pages.forEach((page, index) => {
         const surfaceId = 's' + uuid()
         const graphicId = 'g' + uuid()
         surfaceIds.push(surfaceId)
-        
+
         const surface = xmlDoc.createElementNS('http://www.music-encoding.org/ns/mei', 'surface')
         surface.setAttribute('xml:id', surfaceId)
         surface.setAttribute('n', (index + 1).toString())
@@ -806,20 +799,20 @@ export default createStore({
         surface.setAttribute('lrx', (page.width || 0).toString())
         surface.setAttribute('lry', (page.height || 0).toString())
         surface.setAttribute('label', (index + 1).toString())
-        
+
         // Use the original file path (preserves folder structure) for MEI storage
         // Fallback to imageName for compatibility with images loaded without paths
         const target = page.filePath || page.uri || page.imageName || page.imageUrl || `image${index + 1}.jpg`
-        
+
         const graphic = xmlDoc.createElementNS('http://www.music-encoding.org/ns/mei', 'graphic')
         graphic.setAttribute('xml:id', graphicId)
         graphic.setAttribute('target', target)
         graphic.setAttribute('type', 'facsimile')
         graphic.setAttribute('width', (page.width || 0).toString())
         graphic.setAttribute('height', (page.height || 0).toString())
-        
+
         surface.appendChild(graphic)
-        
+
         // Merge zones from original surfaces if they exist
         if (originalMei) {
           const originalSurfaces = originalMei.querySelectorAll('surface')
@@ -832,36 +825,36 @@ export default createStore({
             })
           }
         }
-        
+
         facsimile.appendChild(surface)
       })
-      
+
       // Build body content: use original MEI's body if available, otherwise create default
       const body = xmlDoc.querySelector('body')
       if (!body) {
         console.error('MEI document missing body element')
         return
       }
-      
+
       body.innerHTML = ''
-      
+
       if (originalMei) {
         const originalBody = originalMei.querySelector('body')
         if (originalBody && originalBody.innerHTML.trim()) {
           body.innerHTML = originalBody.innerHTML
         }
       }
-      
+
       // If no body content, create default with pb elements referencing surfaces
       if (!body.innerHTML.trim()) {
         const mdiv = xmlDoc.createElementNS('http://www.music-encoding.org/ns/mei', 'mdiv')
         mdiv.setAttribute('xml:id', 'm' + uuid())
         mdiv.setAttribute('label', 'Movement 1')
         mdiv.setAttribute('n', '1')
-        
+
         const score = xmlDoc.createElementNS('http://www.music-encoding.org/ns/mei', 'score')
         const section = xmlDoc.createElementNS('http://www.music-encoding.org/ns/mei', 'section')
-        
+
         // Add page breaks referencing the surfaces by their UUID-based IDs
         surfaceIds.forEach((surfaceId, index) => {
           const pb = xmlDoc.createElementNS('http://www.music-encoding.org/ns/mei', 'pb')
@@ -869,12 +862,12 @@ export default createStore({
           pb.setAttribute('n', (index + 1).toString())
           section.appendChild(pb)
         })
-        
+
         score.appendChild(section)
         mdiv.appendChild(score)
         body.appendChild(mdiv)
       }
-      
+
       // Verify image filenames match MEI graphic targets (by basename, ignoring folder prefix)
       if (originalMei) {
         const basename = p => p.split('/').pop()
@@ -890,21 +883,21 @@ export default createStore({
           return // Don't load anything if there's a mismatch
         }
       }
-      
+
       commit('SET_XML_DOC', xmlDoc)
       commit('SET_PAGES', pages)
       commit('SET_CURRENT_PAGE', 0)
       commit('SET_LOADING', false)
-      commit('HIDE_MODALS')  // Close the modal when images are loaded
+      commit('HIDE_MODALS') // Close the modal when images are loaded
     },
-    setCurrentPage({ commit }, i) {
+    setCurrentPage ({ commit }, i) {
       commit('SET_CURRENT_PAGE', i)
     },
-    setCurrentPageZone({ commit }, j) {
+    setCurrentPageZone ({ commit }, j) {
       commit('SET_TOTAL_ZONES_COUNT', j)
     },
-    importIIIF({ commit, dispatch }, url) {
-      commit('SET_LOADING', true);
+    importIIIF ({ commit, dispatch }, url) {
+      commit('SET_LOADING', true)
 
       // Fetch the IIIF manifest, validate it, convert it to MEI and load it.
       // Handles both IIIF Presentation 2 (sequences/canvases) and Presentation 3
@@ -912,33 +905,33 @@ export default createStore({
       fetch(url)
         .then(res => {
           if (!res.ok) {
-            throw new Error(`the manifest could not be fetched (HTTP ${res.status}).`);
+            throw new Error(`the manifest could not be fetched (HTTP ${res.status}).`)
           }
-          return res.json();
+          return res.json()
         })
         .then(json => {
           if (!checkIiifManifest(json)) {
-            throw new Error('the provided URL does not point to a valid IIIF manifest.');
+            throw new Error('the provided URL does not point to a valid IIIF manifest.')
           }
-          commit('SET_LOADING', false);
-          commit('SET_PROCESSING', true);
-          return iiifManifest2mei(json, url, parser);
+          commit('SET_LOADING', false)
+          commit('SET_PROCESSING', true)
+          return iiifManifest2mei(json, url, parser)
         })
         .then(mei => {
-          dispatch('setData', mei);
+          dispatch('setData', mei)
         })
         .catch(error => {
           // Surface a clear, human-readable reason for the failure.
-          console.error('Error fetching IIIF manifest:', error);
-          commit('SET_LOADING', false);
-          window.alert('The IIIF manifest could not be loaded: ' + error.message);
+          console.error('Error fetching IIIF manifest:', error)
+          commit('SET_LOADING', false)
+          window.alert('The IIIF manifest could not be loaded: ' + error.message)
         })
         .finally(() => {
-          commit('SET_PROCESSING', false);
-        });
+          commit('SET_PROCESSING', false)
+        })
     },
-        
-    importXML({ commit, dispatch }, mei) {
+
+    importXML ({ commit, dispatch }, mei) {
       fetch(mei)
         .then(res => {
           return res.text()
@@ -948,11 +941,11 @@ export default createStore({
           dispatch('setData', mei)
         })
     },
-    async uploadLocalMei({ dispatch }, mei) {
+    async uploadLocalMei ({ dispatch }, mei) {
       await dispatch('resolveLocalGithubImageUrls', mei)
       await dispatch('setData', mei)
     },
-    async autoDetectZonesOnCurrentPage({ commit, state }) {
+    async autoDetectZonesOnCurrentPage ({ commit, state }) {
       const pageIndex = state.currentPage
       const page = state.pages[pageIndex]
       const uri = page.uri || ''
@@ -963,9 +956,11 @@ export default createStore({
           // image loaded from a local folder: send the original file
           blob = page._file
         } else {
-          const imageUri = (page.isLocalImage && page.imageUrl) ? page.imageUrl
-            : (isDirectImage || page.isPlainImage) ? uri
-            : uri.replace(/\/info\.json$/, '') + '/full/full/0/default.jpg' // IIIF
+          const imageUri = (page.isLocalImage && page.imageUrl)
+            ? page.imageUrl
+            : (isDirectImage || page.isPlainImage)
+                ? uri
+                : uri.replace(/\/info\.json$/, '') + '/full/full/0/default.jpg' // IIIF
           const response = await fetch(imageUri)
           if (!response.ok) throw new Error(`HTTP ${response.status} for ${imageUri}`)
           blob = await response.blob()
@@ -984,6 +979,7 @@ export default createStore({
 
       const errorFunc = (err) => {
         commit('SET_LOADING', false)
+        console.error('Automatic measure detection failed:', err)
       }
       const formdata = new FormData()
       formdata.append('Content-Type', 'image/jpg')
@@ -1000,7 +996,7 @@ export default createStore({
         .then(json => successFunc(json))
         .catch(error => errorFunc(error))
     },
-    async autoDetectZonesOnAllPage({ commit, state }) {
+    async autoDetectZonesOnAllPage ({ commit, state }) {
       for (let i = 0; i < state.pages.length; i++) {
         const pageIndex = i + 1
         const imageUri = state.pages[pageIndex].uri + '/full/full/0/default.jpg'
@@ -1015,6 +1011,7 @@ export default createStore({
 
         const errorFunc = (err) => {
           commit('SET_LOADING', false)
+          console.error('Automatic measure detection failed:', err)
         }
         const formdata = new FormData()
         formdata.append('Content-Type', 'image/jpg')
@@ -1032,23 +1029,23 @@ export default createStore({
           .catch(error => errorFunc(error))
       }
     },
-    async setData({ dispatch, commit }, mei) {
+    async setData ({ dispatch, commit }, mei) {
       await dispatch('revokeGithubBlobUrls')
       const pageArray = getPageArray(mei)
-      
+
       commit('SET_PAGES', pageArray)
       commit('SET_XML_DOC', mei)
       commit('SET_CURRENT_PAGE', 0)
       commit('SET_PROCESSING', false)
       commit('HIDE_MODALS')
-      
+
       // Verify image references after loading MEI data
       dispatch('verifyImageReferences')
     },
-    selectZone({ commit }, id) {
+    selectZone ({ commit }, id) {
       commit('SELECT_ZONE', id)
     },
-    clickZone({ commit, state }, id) {
+    clickZone ({ commit, state }, id) {
       if (state.mode === allowedModes.deletion) {
         state.deleteZoneId = id
         commit('DELETE_ZONE', id)
@@ -1058,61 +1055,61 @@ export default createStore({
         state.xmlDoc = xmlDoc
       }
     },
-    clickMeasureLabel({ commit }, id) {
+    clickMeasureLabel ({ commit }, id) {
       commit('SET_CURRENT_MEASURE_ID', id)
       commit('TOGGLE_MEASURE_MODAL')
     },
-    closeMeasureNumberModal({ commit }) {
+    closeMeasureNumberModal ({ commit }) {
       commit('SET_CURRENT_MEASURE_ID', null)
       commit('TOGGLE_MEASURE_MODAL')
     },
-    hoverZone({ commit }, id) {
+    hoverZone ({ commit }, id) {
       commit('HOVER_ZONE', id)
     },
-    unhoverZone({ commit, state }, id) {
+    unhoverZone ({ commit, state }, id) {
       // commit('SELECT_ZONE', id)
       if (state.hoveredZoneId === id) {
         commit('HOVER_ZONE', null)
       }
     },
-    createZone({ commit }, annot) {
+    createZone ({ commit }, annot) {
       commit('SET_ANNO', annot)
       commit('CREATE_ZONE_FROM_ANNOTORIOUS', annot)
     },
-    deleteZone({ commit }, id) {
+    deleteZone ({ commit }, id) {
       commit('DELETE_ZONE', id)
     },
-    updateZone({ commit }, annot) {
+    updateZone ({ commit }, annot) {
       commit('UPDATE_ZONE_FROM_ANNOTORIOUS', annot)
     },
-    setMode({ commit }, mode) {
+    setMode ({ commit }, mode) {
       commit('SET_MODE', mode)
     },
-    toggleExistingMusicMode({ commit }) {
+    toggleExistingMusicMode ({ commit }) {
       commit('TOGGLE_EXISTING_MUSIC_MODE')
     },
-    setCurrentMeasureLabel({ commit }, val) {
+    setCurrentMeasureLabel ({ commit }, val) {
       commit('SET_CURRENT_MEASURE_LABEL', val)
     },
-    setCurrentMeasureMultiRest({ commit }, val) {
+    setCurrentMeasureMultiRest ({ commit }, val) {
       commit('SET_CURRENT_MEASURE_MULTI_REST', val)
     },
-    setPageLabel({ commit }, { index, val }) {
+    setPageLabel ({ commit }, { index, val }) {
       commit('SET_PAGE_LABEL', { index, val })
     },
-    setCurrentMdiv({ commit }, id) {
+    setCurrentMdiv ({ commit }, id) {
       commit('SET_CURRENT_MDIV', id)
     },
-    setCurrentMdivLabel({ commit }, val) {
+    setCurrentMdivLabel ({ commit }, val) {
       commit('SET_CURRENT_MDIV_LABEL', val)
     },
-    createNewMdiv({ commit }) {
+    createNewMdiv ({ commit }) {
       commit('CREATE_NEW_MDIV')
     },
-    selectMdiv({ commit }, selectedMdiv ) {
-     commit('SELECT_MDIV', selectedMdiv);
+    selectMdiv ({ commit }, selectedMdiv) {
+      commit('SELECT_MDIV', selectedMdiv)
     },
-    registerImageImports({ commit }, urls) {
+    registerImageImports ({ commit }, urls) {
       const arr = urls.replace(/\s+/g, ' ').trim().split(' ')
       arr.forEach((url, index) => {
         commit('REGISTER_IMAGE_IMPORT', { url, index })
@@ -1122,14 +1119,15 @@ export default createStore({
             commit('RECEIVE_IMAGE_IMPORT', { url, index, json })
           })
           .catch(err => {
+            console.error(`Failed to load IIIF image metadata for ${url}:`, err)
             commit('FAILED_IMAGE_IMPORT', { url, index })
           })
       })
     },
-    acceptImageImports({ commit }) {
+    acceptImageImports ({ commit }) {
       commit('ACCEPT_IMAGE_IMPORTS')
     },
-    cancelImageImports({ commit }) {
+    cancelImageImports ({ commit }) {
       commit('CANCEL_IMAGE_IMPORTS')
     },
     async loadFileFromGithub ({ commit, dispatch, getters }) {
@@ -1162,11 +1160,15 @@ export default createStore({
             try {
               const { bytes, name } = await dispatch('auth/getImageContent', { repo, path })
               const ext = name.split('.').pop().toLowerCase()
-              const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg'
-                : ext === 'png' ? 'image/png'
-                : ext === 'gif' ? 'image/gif'
-                : ext === 'webp' ? 'image/webp'
-                : 'application/octet-stream'
+              const mime = ext === 'jpg' || ext === 'jpeg'
+                ? 'image/jpeg'
+                : ext === 'png'
+                  ? 'image/png'
+                  : ext === 'gif'
+                    ? 'image/gif'
+                    : ext === 'webp'
+                      ? 'image/webp'
+                      : 'application/octet-stream'
               const blob = new Blob([bytes], { type: mime })
               const blobUrl = URL.createObjectURL(blob)
               graphic.setAttribute('target', blobUrl)
@@ -1186,7 +1188,7 @@ export default createStore({
           path: file.path,
           sha,
           ...(hasUrlMap ? { urlMap } : {}),
-          ...(selectedBranch ? { branch: selectedBranch.name } : {}),
+          ...(selectedBranch ? { branch: selectedBranch.name } : {})
         })
         commit('TOGGLE_LOADGIT_MODAL')
       } finally {
@@ -1212,11 +1214,15 @@ export default createStore({
           imageItems.map(async (item, index) => {
             const { bytes, name } = await dispatch('auth/getImageContent', { repo, path: item.path })
             const ext = name.split('.').pop().toLowerCase()
-            const mime = (ext === 'jpg' || ext === 'jpeg') ? 'image/jpeg'
-              : ext === 'png' ? 'image/png'
-              : ext === 'gif' ? 'image/gif'
-              : ext === 'webp' ? 'image/webp'
-              : 'application/octet-stream'
+            const mime = (ext === 'jpg' || ext === 'jpeg')
+              ? 'image/jpeg'
+              : ext === 'png'
+                ? 'image/png'
+                : ext === 'gif'
+                  ? 'image/gif'
+                  : ext === 'webp'
+                    ? 'image/webp'
+                    : 'application/octet-stream'
             const blob = new Blob([bytes], { type: mime })
             const url = URL.createObjectURL(blob)
             // Canonical GitHub raw URL — used as the MEI <graphic target> at commit time
@@ -1269,9 +1275,9 @@ export default createStore({
       const { urlMap } = state.githubFile
 
       // Resolve target — overrides win over the stored githubFile values
-      const owner  = ownerOverride  || state.githubFile.owner
-      const repo   = repoOverride   || state.githubFile.repo
-      const path   = pathOverride   || state.githubFile.path
+      const owner = ownerOverride || state.githubFile.owner
+      const repo = repoOverride || state.githubFile.repo
+      const path = pathOverride || state.githubFile.path
       const branch = branchOverride !== undefined ? (branchOverride || undefined) : state.githubFile.branch
 
       // Create a new branch before committing if requested.
@@ -1283,15 +1289,15 @@ export default createStore({
         await dispatch('auth/createBranch', {
           repo: { owner, name: repo },
           newBranch: branch,
-          ...(base ? { baseBranch: base } : {}),
+          ...(base ? { baseBranch: base } : {})
         })
       }
 
       // If the target changed from what was loaded, the stored sha is stale
       const targetChanged = createNewBranch ||
-        owner  !== state.githubFile.owner ||
-        repo   !== state.githubFile.repo ||
-        path   !== state.githubFile.path ||
+        owner !== state.githubFile.owner ||
+        repo !== state.githubFile.repo ||
+        path !== state.githubFile.path ||
         branch !== state.githubFile.branch
       let sha = targetChanged ? null : state.githubFile.sha
 
@@ -1312,7 +1318,7 @@ export default createStore({
           const existing = await dispatch('auth/getFileContent', {
             repo: { owner, name: repo },
             path,
-            ref: branch || undefined,
+            ref: branch || undefined
           })
           sha = existing.sha
         } catch (e) {
@@ -1328,7 +1334,7 @@ export default createStore({
           sha,
           content,
           message: message || 'Update MEI file via Cartographer',
-          ...(branch ? { branch } : {}),
+          ...(branch ? { branch } : {})
         })
         if (newSha) commit('SET_GITHUB_FILE', { owner, repo, path, sha: newSha, urlMap, ...(branch ? { branch } : {}) })
       } catch (err) {
@@ -1340,20 +1346,20 @@ export default createStore({
         throw err
       }
     },
-    currentMdiv({ commit }, mdiv) {
+    currentMdiv ({ commit }, mdiv) {
       commit('CURRENT_MDIV', mdiv)
     },
-    nextMdiv({ commit }, mdiv) {
+    nextMdiv ({ commit }, mdiv) {
       commit('NEXT_MDIV', mdiv)
     },
-    previousMdiv({ commit }, mdiv) {        
+    previousMdiv ({ commit }, mdiv) {
       commit('PREVIOUS_MDIV', mdiv)
     },
-    verifyImageReferences({ commit, state }) {
+    verifyImageReferences ({ commit, state }) {
       if (!state.xmlDoc || !state.pages || state.pages.length === 0) {
         return
       }
-      
+
       const basename = p => p.split('/').pop()
       const meiTargets = Array.from(state.xmlDoc.querySelectorAll('graphic'))
         .map(g => basename(g.getAttribute('target') || ''))
@@ -1361,7 +1367,7 @@ export default createStore({
       const loadedNames = state.pages.map(p => basename(p.uri || p.filePath || p.imageName || ''))
       const missingImages = meiTargets.filter(t => !loadedNames.includes(t))
       const unreferencedImages = loadedNames.filter(n => !meiTargets.includes(n))
-      
+
       if (missingImages.length === 0 && unreferencedImages.length === 0) {
         return { hasMismatches: false }
       } else {
@@ -1369,10 +1375,10 @@ export default createStore({
         return { hasMismatches: true }
       }
     },
-    closeImageMismatchModal({ commit }) {
+    closeImageMismatchModal ({ commit }) {
       commit('HIDE_IMAGE_MISMATCH_MODAL')
     },
-    cancelImageMismatch({ commit }) {
+    cancelImageMismatch ({ commit }) {
       commit('HIDE_IMAGE_MISMATCH_MODAL')
       commit('TOGGLE_LOADLOCALIMAGE_MODAL', false)
     }
@@ -1426,7 +1432,7 @@ export default createStore({
       let content = serializer.serializeToString(state.xmlDoc)
       const rewriteMap = {
         ...(state.githubFile && state.githubFile.urlMap ? state.githubFile.urlMap : {}),
-        ...(state.importedGithubUrlMap || {}),
+        ...(state.importedGithubUrlMap || {})
       }
       for (const [blobUrl, rawUrl] of Object.entries(rewriteMap)) {
         content = content.split(blobUrl).join(rawUrl)
@@ -1599,7 +1605,7 @@ export default createStore({
       return {
         id: mdiv.getAttribute('xml:id'),
         label: mdiv.getAttribute('label'),
-        index: index
+        index
       }
     },
     currentMeasure: state => {
@@ -1608,17 +1614,16 @@ export default createStore({
       }
       // const mdivs = [...state.xmlDoc.querySelectorAll('mdiv')]
       // const mdiv = mdivs.find(mdiv => mdiv.getAttribute('xml:id') === state.currentMdivId)
-      let measures = [...state.xmlDoc.querySelectorAll('measure')]
+      const measures = [...state.xmlDoc.querySelectorAll('measure')]
 
       let measure = measures.find(measure => measure.getAttribute('xml:id') === state.currentMeasureId)
 
-      if(!measure){
+      if (!measure) {
         measure = state.currentMeasure
       }
       const mdiv = measure.closest('mdiv').getAttribute('xml:id')
       const multiRestElem = measure.querySelector('multiRest')
       const multiRest = (multiRestElem !== null) ? multiRestElem.getAttribute('num') : null
-
 
       const label = measure.hasAttribute('label') ? measure.getAttribute('label') : null
 
@@ -1695,6 +1700,6 @@ export default createStore({
     },
     canRedo: state => {
       return state.historyIndex < state.history.length - 1
-    },
+    }
   }
 })

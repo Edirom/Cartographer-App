@@ -68,7 +68,7 @@ export default {
   },
   computed: {
     isAuthenticated () { return this.$store.getters['auth/isAuthenticated'] },
-    user ()            { return this.$store.getters['auth/user'] },
+    user () { return this.$store.getters['auth/user'] }
   },
   mounted () {
     // Close dropdown when clicking anywhere outside
@@ -83,13 +83,13 @@ export default {
       this.$store.dispatch('auth/logout')
       this.$store.dispatch('notifications/notify', {
         message: 'You have been signed out.',
-        type: 'success',
+        type: 'success'
       })
     },
     handleOutsideClick (e) {
       if (!this.$el.contains(e.target)) this.menuOpen = false
-    },
-  },
+    }
+  }
 }
 </script>
 

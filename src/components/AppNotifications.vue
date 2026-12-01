@@ -26,21 +26,21 @@ export default {
   computed: {
     notifications () {
       return this.$store.getters['notifications/notifications']
-    },
+    }
   },
   methods: {
     toastClass (type) {
       switch (type) {
         case 'success': return 'toast-success'
-        case 'error':   return 'toast-error'
+        case 'error': return 'toast-error'
         case 'warning': return 'toast-warning'
-        default:        return 'toast-primary'
+        default: return 'toast-primary'
       }
     },
     dismiss (id) {
       this.$store.dispatch('notifications/dismiss', id)
-    },
-  },
+    }
+  }
 }
 </script>
 

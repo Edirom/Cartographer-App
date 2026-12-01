@@ -60,18 +60,18 @@ export default {
 
   state: () => ({
     accessToken: getStoredToken(),
-    user: null,               // { login, name, avatar_url }
-    repos: [],                // array of { full_name, name, owner, private }
-    repoContents: [],         // current directory listing
-    selectedRepo: null,       // { full_name, name, owner }
-    currentRepoPath: '',      // current browsing path within the selected repo
-    selectedFile: null,       // { name, path, sha } of the file to import
+    user: null, // { login, name, avatar_url }
+    repos: [], // array of { full_name, name, owner, private }
+    repoContents: [], // current directory listing
+    selectedRepo: null, // { full_name, name, owner }
+    currentRepoPath: '', // current browsing path within the selected repo
+    selectedFile: null, // { name, path, sha } of the file to import
     loadingRepos: false,
     loadingContents: false,
-    branches: [],             // branches of the selected repository
-    selectedBranch: null,     // { name } of the selected branch
+    branches: [], // branches of the selected repository
+    selectedBranch: null, // { name } of the selected branch
     loadingBranches: false,
-    devicePrompt: null,       // { userCode, uri } while device-flow login is pending
+    devicePrompt: null // { userCode, uri } while device-flow login is pending
   }),
 
   mutations: {
@@ -136,7 +136,7 @@ export default {
     },
     SET_DEVICE_PROMPT (state, prompt) {
       state.devicePrompt = prompt
-    },
+    }
   },
 
   actions: {
@@ -150,7 +150,7 @@ export default {
         client_id: clientId,
         redirect_uri: callbackUrl,
         scope: 'repo user:email',
-        state,
+        state
       })
       window.location.href = `https://github.com/login/oauth/authorize?${params}`
     },
@@ -188,7 +188,7 @@ export default {
       // nginx (or the dev proxy) forwards to GitHub with the client_id and
       // client_secret injected server-side — the secret never reaches the browser.
       const res = await fetch(`${import.meta.env.BASE_URL}auth?code=${encodeURIComponent(code)}`, {
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json' }
       })
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
@@ -222,7 +222,7 @@ export default {
       commit('SET_USER', {
         login: data.login,
         name: data.name || data.login,
-        avatar_url: data.avatar_url,
+        avatar_url: data.avatar_url
       })
     },
 
@@ -235,13 +235,13 @@ export default {
         const { data } = await octokit.rest.repos.listForAuthenticatedUser({
           sort: 'updated',
           per_page: 100,
-          affiliation: 'owner,collaborator,organization_member',
+          affiliation: 'owner,collaborator,organization_member'
         })
         commit('SET_REPOS', data.map(r => ({
           full_name: r.full_name,
           name: r.name,
           owner: r.owner.login,
-          private: r.private,
+          private: r.private
         })))
       } finally {
         commit('SET_LOADING_REPOS', false)
@@ -268,7 +268,7 @@ export default {
         const { data } = await octokit.rest.repos.listBranches({
           owner: repo.owner,
           repo: repo.name,
-          per_page: 100,
+          per_page: 100
         })
         commit('SET_BRANCHES', data.map(b => ({ name: b.name })))
       } finally {
@@ -296,7 +296,7 @@ export default {
         const params = {
           owner: repo.owner,
           repo: repo.name,
-          path: path || '',
+          path: path || ''
         }
         if (state.selectedBranch) params.ref = state.selectedBranch.name
         const { data } = await octokit.rest.repos.getContent(params)
@@ -328,7 +328,7 @@ export default {
       const params = {
         owner: repo.owner,
         repo: repo.name,
-        path,
+        path
       }
       // explicit ref takes priority, then the currently selected branch
       if (ref) params.ref = ref
@@ -342,7 +342,7 @@ export default {
         const { data: blob } = await octokit.rest.git.getBlob({
           owner: repo.owner,
           repo: repo.name,
-          file_sha: data.sha,
+          file_sha: data.sha
         })
         base64 = blob.content
       }
@@ -356,7 +356,7 @@ export default {
       const params = {
         owner: repo.owner,
         repo: repo.name,
-        path,
+        path
       }
       if (state.selectedBranch) params.ref = state.selectedBranch.name
       const { data } = await octokit.rest.repos.getContent(params)
@@ -370,7 +370,7 @@ export default {
         const { data: blob } = await octokit.rest.git.getBlob({
           owner: repo.owner,
           repo: repo.name,
-          file_sha: data.sha,
+          file_sha: data.sha
         })
         base64 = blob.content
       }
@@ -389,9 +389,9 @@ export default {
         repo: repo.name,
         path,
         message: message || 'Update MEI file via Cartographer',
-        content: encoded,
+        content: encoded
       }
-      if (sha) payload.sha = sha   // omit sha for new-file creation
+      if (sha) payload.sha = sha // omit sha for new-file creation
       if (branch) payload.branch = branch
       const { data } = await octokit.rest.repos.createOrUpdateFileContents(payload)
       return data.content ? data.content.sha : null
@@ -411,19 +411,19 @@ export default {
         const { data: ref } = await octokit.rest.git.getRef({
           owner: repo.owner,
           repo: repo.name,
-          ref: `heads/${baseBranch}`,
+          ref: `heads/${baseBranch}`
         })
         baseSha = ref.object.sha
       } else {
         // Different-repo path: always resolve the target repo's own default branch
         const { data: repoData } = await octokit.rest.repos.get({
           owner: repo.owner,
-          repo: repo.name,
+          repo: repo.name
         })
         const { data: defaultRef } = await octokit.rest.git.getRef({
           owner: repo.owner,
           repo: repo.name,
-          ref: `heads/${repoData.default_branch}`,
+          ref: `heads/${repoData.default_branch}`
         })
         baseSha = defaultRef.object.sha
       }
@@ -432,7 +432,7 @@ export default {
         owner: repo.owner,
         repo: repo.name,
         ref: `refs/heads/${newBranch}`,
-        sha: baseSha,
+        sha: baseSha
       })
     },
 
@@ -444,22 +444,22 @@ export default {
       commit('SET_REPOS', [])
       commit('SET_REPO_CONTENTS', [])
       commit('CLEAR_SELECTED_REPO')
-    },
+    }
   },
 
   getters: {
     isAuthenticated: state => state.accessToken !== null,
-    user:            state => state.user,
-    accessToken:     state => state.accessToken,
-    repos:           state => state.repos,
-    repoContents:    state => state.repoContents,
-    selectedRepo:    state => state.selectedRepo,
+    user: state => state.user,
+    accessToken: state => state.accessToken,
+    repos: state => state.repos,
+    repoContents: state => state.repoContents,
+    selectedRepo: state => state.selectedRepo,
     currentRepoPath: state => state.currentRepoPath,
-    selectedFile:    state => state.selectedFile,
-    loadingRepos:    state => state.loadingRepos,
+    selectedFile: state => state.selectedFile,
+    loadingRepos: state => state.loadingRepos,
     loadingContents: state => state.loadingContents,
-    branches:        state => state.branches,
-    selectedBranch:  state => state.selectedBranch,
-    loadingBranches: state => state.loadingBranches,
-  },
+    branches: state => state.branches,
+    selectedBranch: state => state.selectedBranch,
+    loadingBranches: state => state.loadingBranches
+  }
 }

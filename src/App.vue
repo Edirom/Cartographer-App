@@ -1,4 +1,3 @@
-
 <template>
   <div>
     <router-view></router-view>
@@ -11,6 +10,6 @@ import AppNotifications from '@/components/AppNotifications.vue'
 
 export default {
   name: 'App',
-  components: { AppNotifications },
+  components: { AppNotifications }
 }
 </script>

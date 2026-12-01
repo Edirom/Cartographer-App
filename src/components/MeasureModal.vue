@@ -1,4 +1,3 @@
-
 <template>
   <div class="modal modal-sm active">
     <a href="#close" class="modal-overlay" aria-label="Close" @click="closeModal"></a>
@@ -16,7 +15,6 @@
             </select>
 
           </div>
-    
 
           <div class="form-group customFormGroup">
             <label class="form-switch">
@@ -67,7 +65,7 @@ export default {
       return this.$store.getters.currentMdiv
     },
     measure: function () {
-      console.log("line 70")
+      console.log('line 70')
       return this.$store.getters.currentMeasure
     },
     /* visible: {
@@ -136,19 +134,18 @@ export default {
     closeModal: function () {
       this.$store.dispatch('toggleMeasureModal')
     },
-handleChange: function() {
-  var select = document.getElementById("mdivSelect");
-  var selectedValue = select.options[select.selectedIndex].value;
-  if (selectedValue === "___newMdiv___") {
-    this.$store.dispatch('createNewMdiv')
-    this.$store.dispatch('toggleMdivModal')
-  } else {
-
-    console.log("line 146  measure modal selected mdiv is ", selectedValue)
-    this.$store.dispatch('selectMdiv', selectedValue)
+    handleChange: function () {
+      const select = document.getElementById('mdivSelect')
+      const selectedValue = select.options[select.selectedIndex].value
+      if (selectedValue === '___newMdiv___') {
+        this.$store.dispatch('createNewMdiv')
+        this.$store.dispatch('toggleMdivModal')
+      } else {
+        console.log('line 146  measure modal selected mdiv is ', selectedValue)
+        this.$store.dispatch('selectMdiv', selectedValue)
+      }
+    }
   }
-}
- }
 }
 </script>
 
