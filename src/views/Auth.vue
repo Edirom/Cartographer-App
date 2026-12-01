@@ -47,7 +47,7 @@ export default {
       await this.$store.dispatch('auth/authenticate', { code, state })
       this.$store.dispatch('notifications/notify', {
         message: 'Signed in to GitHub successfully.',
-        type: 'success',
+        type: 'success'
       })
       this.$router.push('/')
     } catch (e) {
@@ -66,8 +66,8 @@ export default {
       this.error = message
       this.$store.dispatch('notifications/notify', { message, type })
       this.$router.push('/')
-    },
-  },
+    }
+  }
 }
 </script>
 

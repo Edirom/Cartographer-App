@@ -188,218 +188,209 @@ export function generateMeasure () {
 function incrementMeasureNum (num, diff) {
   return parseInt(num) + diff
 }
-function decrementMeasureNum (num, diff) {
-  return parseInt(num) - diff
-}
-
-export function updateMdiv(xmlDoc, nodeToMove, state, currentZone, pageIndex, targetMdiv) {
+export function updateMdiv (xmlDoc, nodeToMove, state, currentZone, pageIndex, targetMdiv) {
   return new Promise((resolve, reject) => {
     try {
-      const selectedId = state.selectedMdiv?.getAttribute("xml:id");
-      if (!selectedId) return reject(new Error("No selectedMdiv ID in state."));
+      const selectedId = state.selectedMdiv?.getAttribute('xml:id')
+      if (!selectedId) return reject(new Error('No selectedMdiv ID in state.'))
 
       // dest (selected movement) + its section
-      const selectedMdiv = xmlDoc.querySelector(`mdiv[xml\\:id="${selectedId}"]`);
-      if (!selectedMdiv) return reject(new Error(`mdiv with xml:id="${selectedId}" not found in xmlDoc.`));
-      const destSection = selectedMdiv.querySelector("section");
-      if (!destSection) return reject(new Error("section not found in selected mdiv."));
+      const selectedMdiv = xmlDoc.querySelector(`mdiv[xml\\:id="${selectedId}"]`)
+      if (!selectedMdiv) return reject(new Error(`mdiv with xml:id="${selectedId}" not found in xmlDoc.`))
+      const destSection = selectedMdiv.querySelector('section')
+      if (!destSection) return reject(new Error('section not found in selected mdiv.'))
 
       // source (current movement we're moving out of) + its section
-      const sourceMdiv = state.currentMdiv;
-      let sourceSection = sourceMdiv?.querySelector("section");
-      if (!sourceSection) return reject(new Error("section not found in current mdiv."));
+      const sourceMdiv = state.currentMdiv
+      let sourceSection = sourceMdiv?.querySelector('section')
+      if (!sourceSection) return reject(new Error('section not found in current mdiv.'))
 
-      const fromN = parseInt(sourceMdiv.getAttribute("n"), 10);
-      const toN   = parseInt(selectedMdiv.getAttribute("n"), 10);
+      const fromN = parseInt(sourceMdiv.getAttribute('n'), 10)
+      const toN = parseInt(selectedMdiv.getAttribute('n'), 10)
 
       // ---- tiny helpers (scoped inside the function, as requested) ----
-      const isEl      = n => n && n.nodeType === 1;
-      const isMeasure = el => isEl(el) && el.localName === "measure";
-      const isBreak   = el => isEl(el) && (el.localName === "pb" || el.localName === "sb");
-      const nextEl    = n => { for (let p = n?.nextSibling; p; p = p.nextSibling) if (isEl(p)) return p; return null; };
-      const prevEl    = n => { for (let p = n?.previousSibling; p; p = p.previousSibling) if (isEl(p)) return p; return null; };
-      const firstMeasureIn = sec => Array.from(sec?.children || []).find(isMeasure) || null;
-      const lastChildEl    = sec => { const kids = Array.from(sec?.children || []); return kids[kids.length-1] || null; };
-      const safeRemove = (el) => { if (!el) return; if (typeof el.remove === "function") el.remove(); else el.parentNode?.removeChild(el); };
+      const isEl = n => n && n.nodeType === 1
+      const isMeasure = el => isEl(el) && el.localName === 'measure'
+      const isBreak = el => isEl(el) && (el.localName === 'pb' || el.localName === 'sb')
+      const nextEl = n => { for (let p = n?.nextSibling; p; p = p.nextSibling) if (isEl(p)) return p; return null }
+      const prevEl = n => { for (let p = n?.previousSibling; p; p = p.previousSibling) if (isEl(p)) return p; return null }
+      const firstMeasureIn = sec => Array.from(sec?.children || []).find(isMeasure) || null
+      const lastChildEl = sec => { const kids = Array.from(sec?.children || []); return kids[kids.length - 1] || null }
+      const safeRemove = (el) => { if (!el) return; if (typeof el.remove === 'function') el.remove(); else el.parentNode?.removeChild(el) }
 
       // renumber measures that follow nodeToMove in the SOURCE to start at 1
       const followingMeasures = Array.from(
-        (typeof getFollowingMeasuresByMeasure === "function" ? (getFollowingMeasuresByMeasure(nodeToMove) || []) : [])
-      ).filter(m => m !== nodeToMove && isMeasure(m));
+        (typeof getFollowingMeasuresByMeasure === 'function' ? (getFollowingMeasuresByMeasure(nodeToMove) || []) : [])
+      ).filter(m => m !== nodeToMove && isMeasure(m))
 
       // fix pb/sb orphans inside a section depending on direction
       const fixBreaks = (direction, srcSection, dstSection) => {
-        if (!srcSection) return;
+        if (!srcSection) return
 
         // orphans at END (… pb/sb … pb/sb [NO measure after])
-        const endOrphans = [];
-        for (let n = lastChildEl(srcSection); n && isBreak(n); n = prevEl(n)) endOrphans.push(n);
-        endOrphans.reverse();
+        const endOrphans = []
+        for (let n = lastChildEl(srcSection); n && isBreak(n); n = prevEl(n)) endOrphans.push(n)
+        endOrphans.reverse()
 
         // orphans at START (pb/sb … pb/sb that are NOT immediately followed by a measure)
-        const startOrphans = [];
+        const startOrphans = []
         {
-          let n = srcSection.firstElementChild;
-          while (isBreak(n) && !isMeasure(nextEl(n))) { startOrphans.push(n); n = nextEl(n); }
+          let n = srcSection.firstElementChild
+          while (isBreak(n) && !isMeasure(nextEl(n))) { startOrphans.push(n); n = nextEl(n) }
         }
 
-        if (direction === "later") {
+        if (direction === 'later') {
           // prefer moving orphans to the TOP of destination (so they precede its first measure)
-          const head = firstMeasureIn(dstSection);
+          const head = firstMeasureIn(dstSection)
           if (head) {
             for (const br of [...startOrphans, ...endOrphans]) {
-              if (br.parentNode !== dstSection) dstSection.insertBefore(br, head);
+              if (br.parentNode !== dstSection) dstSection.insertBefore(br, head)
             }
           } else {
             // destination has no measures -> nothing meaningful to precede; drop them
-            [...startOrphans, ...endOrphans].forEach(safeRemove);
+            [...startOrphans, ...endOrphans].forEach(safeRemove)
           }
         } else { // "earlier" direction
           // we appended at END; trailing or leading orphans in source are meaningless -> drop them
-          [...startOrphans, ...endOrphans].forEach(safeRemove);
+          [...startOrphans, ...endOrphans].forEach(safeRemove)
         }
-      };
+      }
 
       // -------------------- MOVES --------------------
       if (fromN > toN) {
         // ===== EARLIER movement: append block to END of dest =====
         // prev elements (any), node itself, plus any contiguous trailing pb/sb after node
-        const prevEls = [];
-        for (let p = nodeToMove.previousSibling; p; p = p.previousSibling) if (isEl(p)) prevEls.push(p);
-        prevEls.reverse();
+        const prevEls = []
+        for (let p = nodeToMove.previousSibling; p; p = p.previousSibling) if (isEl(p)) prevEls.push(p)
+        prevEls.reverse()
 
-        const trailingBreaks = [];
-        for (let q = nodeToMove.nextSibling; isBreak(q); q = q.nextSibling) trailingBreaks.push(q);
+        const trailingBreaks = []
+        for (let q = nodeToMove.nextSibling; isBreak(q); q = q.nextSibling) trailingBreaks.push(q)
 
-        const nodesToMove = [...prevEls, nodeToMove, ...trailingBreaks];
+        const nodesToMove = [...prevEls, nodeToMove, ...trailingBreaks]
 
         // continue numbering after dest last measure
-        const destMeasures = Array.from(destSection.querySelectorAll("measure"));
-        let lastN = parseInt(destMeasures[destMeasures.length - 1]?.getAttribute("n") || "0", 10);
+        const destMeasures = Array.from(destSection.querySelectorAll('measure'))
+        let lastN = parseInt(destMeasures[destMeasures.length - 1]?.getAttribute('n') || '0', 10)
 
         for (const el of nodesToMove) {
           if (isMeasure(el)) {
-            lastN += 1;
-            el.setAttribute("n", String(lastN));
-            state.currentMeasure = el;
+            lastN += 1
+            el.setAttribute('n', String(lastN))
+            state.currentMeasure = el
           }
-          destSection.appendChild(el); // reparent (removes from source)
+          destSection.appendChild(el) // reparent (removes from source)
         }
 
         // source-side: renumber following measures starting from 1
-        let idx = 0;
+        let idx = 0
         for (const m of followingMeasures) {
-          if (idx === 0){
-            m.setAttribute("n", 1);
-            idx++;
-          }else{
-            m.setAttribute("n", idx + 1);
+          if (idx === 0) {
+            m.setAttribute('n', 1)
+            idx++
+          } else {
+            m.setAttribute('n', idx + 1)
             idx++
           }
         }
         // fix pb/sb after move
-        fixBreaks("earlier", sourceSection, destSection);
+        fixBreaks('earlier', sourceSection, destSection)
 
         // remove the exact source section if it has no measures left
-        if (!sourceSection.querySelector("measure")) {
-          safeRemove(sourceSection);
-          sourceSection = null;
+        if (!sourceSection.querySelector('measure')) {
+          safeRemove(sourceSection)
+          sourceSection = null
         }
         // if the mdiv has no measures anywhere, remove it and renumber sibling mdivs
-        if (sourceMdiv && !sourceMdiv.querySelector("measure")) {
-          const parent = sourceMdiv.parentNode;
-          safeRemove(sourceMdiv);
+        if (sourceMdiv && !sourceMdiv.querySelector('measure')) {
+          const parent = sourceMdiv.parentNode
+          safeRemove(sourceMdiv)
           if (parent) {
-            const siblings = Array.from(parent.children).filter(n => n.localName === "mdiv");
-            siblings.forEach((m,i) => m.setAttribute("n", String(i+1)));
+            const siblings = Array.from(parent.children).filter(n => n.localName === 'mdiv')
+            siblings.forEach((m, i) => m.setAttribute('n', String(i + 1)))
           }
         }
-
       } else if (fromN < toN) {
         // ===== LATER movement: prepend block to TOP of dest =====
         // leading pb/sb immediately BEFORE node, node itself, and all following element siblings
-        const leadingBreaks = [];
-        for (let p = nodeToMove.previousSibling; isBreak(p); p = p.previousSibling) leadingBreaks.push(p);
-        leadingBreaks.reverse();
+        const leadingBreaks = []
+        for (let p = nodeToMove.previousSibling; isBreak(p); p = p.previousSibling) leadingBreaks.push(p)
+        leadingBreaks.reverse()
 
-        const tail = [];
-        for (let n = nodeToMove; n; n = n.nextSibling) if (isEl(n)) tail.push(n);
+        const tail = []
+        for (let n = nodeToMove; n; n = n.nextSibling) if (isEl(n)) tail.push(n)
 
-        const nodesToMove = [...leadingBreaks, ...tail];
+        const nodesToMove = [...leadingBreaks, ...tail]
 
         // move entire block to TOP (reverse order when inserting before firstChild)
-        for (const el of nodesToMove.slice().reverse()) destSection.insertBefore(el, destSection.firstChild);
+        for (const el of nodesToMove.slice().reverse()) destSection.insertBefore(el, destSection.firstChild)
 
         // renumber destination: moved block 1..k, then shift existing by +k
-        const movedMeasures = nodesToMove.filter(isMeasure);
-        const k = movedMeasures.length;
+        const movedMeasures = nodesToMove.filter(isMeasure)
+        const k = movedMeasures.length
 
-        let i = 1;
-        for (const m of movedMeasures) m.setAttribute("n", String(i++));
-        const allDestMeasures = Array.from(destSection.querySelectorAll("measure"));
+        let i = 1
+        for (const m of movedMeasures) m.setAttribute('n', String(i++))
+        const allDestMeasures = Array.from(destSection.querySelectorAll('measure'))
         for (let idx = k; idx < allDestMeasures.length; idx++) {
-          const m = allDestMeasures[idx];
-          const cur = parseInt(m.getAttribute("n") || "0", 10);
-          m.setAttribute("n", String(cur + k));
+          const m = allDestMeasures[idx]
+          const cur = parseInt(m.getAttribute('n') || '0', 10)
+          m.setAttribute('n', String(cur + k))
         }
-        if (movedMeasures.length) state.currentMeasure = movedMeasures[0];
+        if (movedMeasures.length) state.currentMeasure = movedMeasures[0]
 
         // fix pb/sb after move
-        fixBreaks("later", sourceSection, destSection);
+        fixBreaks('later', sourceSection, destSection)
 
         // remove the exact source section if it has no measures left
-        if (sourceSection && !sourceSection.querySelector("measure")) {
-          safeRemove(sourceSection);
-          sourceSection = null;
+        if (sourceSection && !sourceSection.querySelector('measure')) {
+          safeRemove(sourceSection)
+          sourceSection = null
         }
         // if the mdiv has no measures anywhere, remove it and renumber sibling mdivs
-        if (sourceMdiv && !sourceMdiv.querySelector("measure")) {
-          const parent = sourceMdiv.parentNode;
-          safeRemove(sourceMdiv);
+        if (sourceMdiv && !sourceMdiv.querySelector('measure')) {
+          const parent = sourceMdiv.parentNode
+          safeRemove(sourceMdiv)
           if (parent) {
-            const siblings = Array.from(parent.children).filter(n => n.localName === "mdiv");
-            siblings.forEach((m,i) => m.setAttribute("n", String(i+1)));
+            const siblings = Array.from(parent.children).filter(n => n.localName === 'mdiv')
+            siblings.forEach((m, i) => m.setAttribute('n', String(i + 1)))
           }
         }
-
       } else {
         // same movement: nothing to move
       }
 
       // -------------------- GLOBAL CLEANUP (in this function, as requested) --------------------
       // 1) remove ANY empty sections across the doc, and their mdivs if those end up measureless
-      const allSections = Array.from(xmlDoc.querySelectorAll("section"));
+      const allSections = Array.from(xmlDoc.querySelectorAll('section'))
       for (const sec of allSections) {
-        if (!sec.querySelector("measure")) {
-          const mdiv = sec.closest("mdiv");
-          safeRemove(sec);
-          if (mdiv && !mdiv.querySelector("measure")) safeRemove(mdiv);
+        if (!sec.querySelector('measure')) {
+          const mdiv = sec.closest('mdiv')
+          safeRemove(sec)
+          if (mdiv && !mdiv.querySelector('measure')) safeRemove(mdiv)
         }
       }
 
       // 2) ensure no stray mdivs remain without measures
-      const allMdivs = Array.from(xmlDoc.querySelectorAll("mdiv"));
+      const allMdivs = Array.from(xmlDoc.querySelectorAll('mdiv'))
       for (const mdiv of allMdivs) {
-        if (!mdiv.querySelector("measure")) safeRemove(mdiv);
+        if (!mdiv.querySelector('measure')) safeRemove(mdiv)
       }
 
       // 3) renumber remaining mdivs n=1..N (document order)
-      const remainingMdivs = Array.from(xmlDoc.querySelectorAll("mdiv"));
-      remainingMdivs.forEach((m, i) => m.setAttribute("n", String(i + 1)));
+      const remainingMdivs = Array.from(xmlDoc.querySelectorAll('mdiv'))
+      remainingMdivs.forEach((m, i) => m.setAttribute('n', String(i + 1)))
 
       // keep state consistent
-      state.selectedMdiv = selectedMdiv;
+      state.selectedMdiv = selectedMdiv
 
-      resolve(state.currentMeasure || nodeToMove);
+      resolve(state.currentMeasure || nodeToMove)
     } catch (err) {
-      reject(err);
+      reject(err)
     }
-     state.selectedMdiv = null
-  });
- 
+    state.selectedMdiv = null
+  })
 }
-
-
 
 /**
  * Inserts a measure into the MEI file
@@ -411,7 +402,7 @@ export function updateMdiv(xmlDoc, nodeToMove, state, currentZone, pageIndex, ta
  * @param  {[type]} targetMdiv                the mdiv in which this is supposed to be inserted
  * @return {[type]}             [description]
  */
-export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, targetMdiv,additionalZone) {
+export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, targetMdiv, additionalZone) {
   const surfaceIDs = []
   xmlDoc.querySelectorAll('surface').forEach(surface => {
     surfaceIDs.push(surface.getAttribute('xml:id'))
@@ -494,9 +485,9 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
     minHeight = Math.min(minHeight, height)
 
     allZones.push({
-      top: top,
-      height: height,
-      left: left,
+      top,
+      height,
+      left,
       id: zone.getAttribute('xml:id'),
       new: zone.getAttribute('xml:id') === newZoneId,
       elem: zone
@@ -538,8 +529,8 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
       })
 
       if (above.length > 1) {
-        const m = xmlDoc.querySelector(`measure[facs~="#${above[1].id}"]`);
-        const md = m ? m.closest('mdiv') : null;
+        const m = xmlDoc.querySelector(`measure[facs~="#${above[1].id}"]`)
+        const md = m ? m.closest('mdiv') : null
         if (md !== null) {
           targetMdiv = md
         }
@@ -547,7 +538,7 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
 
       // get position of new zone within system
       const newIndex = above.findIndex(zone => zone.new)
-      if (newIndex === 0 ) {
+      if (newIndex === 0) {
         // new zone is first within current system
         if (lastGroup.length === 0) {
           // must be the first measure on new page, so introduce new <pb/>
@@ -555,22 +546,22 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
           if (precedingZone !== null) {
             // there are zones that can be continued
             surface.prepend(newZone)
-            const precedingMeasure = getMeasuresFromZone(xmlDoc, precedingZone)[0]           
+            const precedingMeasure = getMeasuresFromZone(xmlDoc, precedingZone)[0]
             if (state.additionMeasure === true) {
-              addZoneToExisingMeasure(precedingMeasure, newZone);
-              return;
+              addZoneToExisingMeasure(precedingMeasure, newZone)
+              return
             } else {
-              const step = addMultRest(precedingMeasure) ?? 1;
-              newMeasure.setAttribute('n', incrementMeasureNum(precedingMeasure.getAttribute('n'), step));
+              const step = addMultRest(precedingMeasure) ?? 1
+              newMeasure.setAttribute('n', incrementMeasureNum(precedingMeasure.getAttribute('n'), step))
             }
             precedingMeasure.after(newMeasure)
-            const facsId = surface.getAttribute('xml:id');
-            const pageNum = surface.getAttribute('n');
+            const facsId = surface.getAttribute('xml:id')
+            const pageNum = surface.getAttribute('n')
 
-            const body = xmlDoc.querySelector('body');
+            const body = xmlDoc.querySelector('body')
 
             const existingPb = body.querySelector(`pb[facs="#${facsId}"][n="${pageNum}"]`)
-            if(existingPb){
+            if (existingPb) {
               existingPb.remove()
             }
             // create pb, insert after preceding measure
@@ -599,11 +590,9 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
               } else {
                 surface.prepend(newZone)
                 newMeasure.setAttribute('n', 1)
-                if(section.querySelector('pb')){
-                }
-                if(section.querySelector('pb') && section.querySelector('pb').getAttribute('facs') ===  ('#' + surface.getAttribute('xml:id'))){
+                if (section.querySelector('pb') && section.querySelector('pb').getAttribute('facs') === ('#' + surface.getAttribute('xml:id'))) {
                   section.querySelector('pb').after(newMeasure)
-                }else{
+                } else {
                   const pb = document.createElementNS('http://www.music-encoding.org/ns/mei', 'pb')
                   pb.setAttribute('facs', '#' + surface.getAttribute('xml:id'))
                   pb.setAttribute('n', surface.getAttribute('n'))
@@ -612,7 +601,6 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
                 }
               }
             }
-
           }
         } else {
           // must be the first measure in new system, so introduce new <sb/> and get last measure from previous system
@@ -667,7 +655,7 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
           } else {
             // targetMdiv was null → pick last mdiv
             const mdivArray = [...xmlDoc.querySelectorAll('mdiv')]
-            state.currentMdivId =  mdivArray[mdivArray.length-1].getAttribute("xml:id")
+            state.currentMdivId = mdivArray[mdivArray.length - 1].getAttribute('xml:id')
             targetMdiv = [...xmlDoc.querySelectorAll('mdiv')].find(mdiv => mdiv.getAttribute('xml:id') === state.currentMdivId)
             const precedingMeasure = targetMdiv.querySelector('measure[facs~="#' + precedingZoneId + '"]')
             if (state.additionMeasure === true) {
@@ -705,7 +693,6 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
               }
             }
           }
-
         }
       } else {
         // not first in system: insert after the preceding zone in the same system
@@ -736,13 +723,12 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
 
       return zonesToIncrement
     } else {
-
       return insertIntoRightSystem(xmlDoc, surface, targetMdiv, newZone, newMeasure, below, pageHeight, thresholdDistance, zonesToIncrement, above, state)
     }
   }
 
   insertIntoRightSystem(xmlDoc, surface, mdiv, currentZone, measure, allZones, pageHeight, thresholdDistance, [], [], state)
-  const newZoneIndex = allZones.findIndex(z => z.new);
+  const newZoneIndex = allZones.findIndex(z => z.new)
 
   // Only call insertIntoRightSystem if the new zone is NOT the first in the system
   if (newZoneIndex > 0) {
@@ -755,7 +741,6 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
   } else {
     // Optionally handle the first-in-system case here, or do nothing
   }
-
 }
 /**
  * Increments a measure number by a given difference.
@@ -764,7 +749,7 @@ export function insertMeasure (xmlDoc, measure, state, currentZone, pageIndex, t
  * @param {number} diff - The amount to increment (can be negative).
  * @returns {number} - The new measure number.
  */
-export function getFollowingMeasuresByMeasure(measure) {
+export function getFollowingMeasuresByMeasure (measure) {
   const arr = []
 
   const getFollowingByName = (elem, name) => {
@@ -795,9 +780,6 @@ export function getFollowingMeasuresByMeasure(measure) {
       })
       getFollowingByName(next, name)
     }
-
-    if (elem.tagName === 'sb') {
-    }
   }
 
   const getNextSection = (measure) => {
@@ -819,7 +801,6 @@ export function getFollowingMeasuresByMeasure(measure) {
   getFollowingByName(measure, 'measure')
   return arr
 }
-
 
 /**
  * Adds a zone reference to the @facs attribute of the last measure in the MEI document.
@@ -929,7 +910,7 @@ function getZonesFromMeasure (xmlDoc, measure) {
  * @param {string} [afterMdivId] - Optional xml:id of an existing mdiv after which to insert the new mdiv.
  * @returns {string} - The xml:id of the newly created mdiv.
  */
-export function createNewMdiv (xmlDoc,state, afterMdivId) {
+export function createNewMdiv (xmlDoc, state, afterMdivId) {
   const body = xmlDoc.querySelector('body')
   const mdivArray = xmlDoc.querySelectorAll('mdiv')
 
@@ -970,93 +951,93 @@ export function createNewMdiv (xmlDoc,state, afterMdivId) {
  * @param {string} id - The xml:id of the zone to delete.
  * @param {Object} state - Application state (must include currentPage).
  */
-export function deleteZone(xmlDoc, id, state) {
-  const currentPage = state.currentPage;
-  const surface = xmlDoc.querySelectorAll('surface')[currentPage];
-  const zone = [...surface.querySelectorAll('zone')].find(z => z.getAttribute('xml:id') === id);
-  if (!zone) return;
+export function deleteZone (xmlDoc, id, state) {
+  const currentPage = state.currentPage
+  const surface = xmlDoc.querySelectorAll('surface')[currentPage]
+  const zone = [...surface.querySelectorAll('zone')].find(z => z.getAttribute('xml:id') === id)
+  if (!zone) return
 
   // All measures that reference this zone (assumes your helper returns them)
-  const measures = getMeasuresFromZone(xmlDoc, zone);
+  const measures = getMeasuresFromZone(xmlDoc, zone)
 
   measures.forEach(measure => {
     // Normalize and remove ALL occurrences of this zone from @facs
-    const facsRaw = (measure.getAttribute('facs') || '').trim();
-    const tokens = facsRaw ? facsRaw.split(/\s+/) : [];
-    const filtered = tokens.filter(tok => tok !== `#${id}`); // removes duplicates too
+    const facsRaw = (measure.getAttribute('facs') || '').trim()
+    const tokens = facsRaw ? facsRaw.split(/\s+/) : []
+    const filtered = tokens.filter(tok => tok !== `#${id}`) // removes duplicates too
 
     if (filtered.length > 0) {
       // Still has other zones → keep measure, just update @facs
-      measure.setAttribute('facs', filtered.join(' '));
-      return;
+      measure.setAttribute('facs', filtered.join(' '))
+      return
     }
 
     // No zones left → remove the measure and renumber following ones (your original behavior)
-    let measureCount = 1;
-    const multiRest = measure.querySelector('multiRest');
+    let measureCount = 1
+    const multiRest = measure.querySelector('multiRest')
     if (multiRest !== null) {
-      const num = parseInt(multiRest.getAttribute('num'), 10);
-      if (!Number.isNaN(num)) measureCount = num;
+      const num = parseInt(multiRest.getAttribute('num'), 10)
+      if (!Number.isNaN(num)) measureCount = num
     }
-    const diff = measureCount * -1;
+    const diff = measureCount * -1
 
-    const followingMeasures = getFollowingMeasuresByMeasure(measure);
+    const followingMeasures = getFollowingMeasuresByMeasure(measure)
     followingMeasures.forEach(m => {
-      m.setAttribute('n', incrementMeasureNum(m.getAttribute('n'), diff));
-    });
+      m.setAttribute('n', incrementMeasureNum(m.getAttribute('n'), diff))
+    })
 
     // Remove pb before this measure if it's not needed elsewhere
-    const pb = measure.previousElementSibling;
+    const pb = measure.previousElementSibling
     if (pb && pb.localName === 'pb') {
-      const section = pb.closest('section');
+      const section = pb.closest('section')
       if (section) {
         // Check if there are any <measure> elements AFTER pb at all
-        let hasFollowingMeasure = false;
-        let node = pb.nextElementSibling;
+        let hasFollowingMeasure = false
+        let node = pb.nextElementSibling
         while (node) {
           if (node.localName === 'measure') {
-            hasFollowingMeasure = true;
-            break;
+            hasFollowingMeasure = true
+            break
           }
-          node = node.nextElementSibling;
+          node = node.nextElementSibling
         }
         // Only remove pb if there are NO following measures
         if (!hasFollowingMeasure) {
-          pb.remove();
+          pb.remove()
         }
       }
     }
 
     // Remove sb if it's directly after this measure
     if (measure.nextElementSibling && measure.nextElementSibling.tagName === 'sb') {
-      measure.nextElementSibling.remove();
+      measure.nextElementSibling.remove()
     }
 
     // Remove the measure
-    const section = measure.closest('section');
-    measure.remove();
+    const section = measure.closest('section')
+    measure.remove()
 
     // If section is empty, remove its mdiv and renumber following movements
     if (section && section.querySelectorAll('measure').length === 0) {
-      const mdiv = section.closest('mdiv');
+      const mdiv = section.closest('mdiv')
       if (mdiv) {
-        const mdivN = parseInt(mdiv.getAttribute('n'), 10);
-        mdiv.remove();
-        const body = xmlDoc.querySelector('body');
-        const mdivs = [...body.querySelectorAll('mdiv')];
+        const mdivN = parseInt(mdiv.getAttribute('n'), 10)
+        mdiv.remove()
+        const body = xmlDoc.querySelector('body')
+        const mdivs = [...body.querySelectorAll('mdiv')]
         mdivs.forEach(md => {
-          const n = parseInt(md.getAttribute('n'), 10);
+          const n = parseInt(md.getAttribute('n'), 10)
           if (n > mdivN) {
-            md.setAttribute('n', n - 1);
-            md.setAttribute('label', 'Movement ' + (n - 1));
+            md.setAttribute('n', n - 1)
+            md.setAttribute('label', 'Movement ' + (n - 1))
           }
-        });
+        })
       }
     }
-  });
+  })
 
   // Finally, remove the zone node itself
-  zone.remove();
+  zone.remove()
 }
 
 /**
@@ -1186,9 +1167,9 @@ export function setMultiRest (measure, val) {
         measure.querySelectorAll('staff').forEach(staff => staff.remove())
       }
     }
-  } else { 
+  } else {
     // no prior multiRests available
-    if (val !== null) { 
+    if (val !== null) {
       // insert new multiRest to measure
       const staff = document.createElementNS('http://www.music-encoding.org/ns/mei', 'staff')
       staff.setAttribute('n', 1)
@@ -1226,20 +1207,19 @@ export function setMultiRest (measure, val) {
  * @param {string} targetMdivId - The xml:id of the target mdiv.
  * @param {Object} state - Application state (used for page lookup).
  */
-export function moveContentToMdiv (xmlDoc, firstMeasureId, targetMdivId, state ) {
+export function moveContentToMdiv (xmlDoc, firstMeasureId, targetMdivId, state) {
   const firstMeasure = [...xmlDoc.querySelectorAll('measure')].find(measure => measure.getAttribute('xml:id') === firstMeasureId)
   const precedingSibling = firstMeasure.previousElementSibling
   let firstNode
-  
-  if(state.selectedMdiv != null){
-    updateMdiv(xmlDoc, firstMeasure, state, "", "", state.selectedMdiv)
-    return 
+
+  if (state.selectedMdiv != null) {
+    updateMdiv(xmlDoc, firstMeasure, state, '', '', state.selectedMdiv)
+    return
   }
   if (precedingSibling === null) {
     firstNode = firstMeasure
   } else if (precedingSibling.localName === 'pb') {
     firstNode = firstMeasure
-
   } else if (precedingSibling.localName === 'sb') {
     firstNode = firstMeasure
   } else {
@@ -1277,7 +1257,6 @@ export function moveContentToMdiv (xmlDoc, firstMeasureId, targetMdivId, state )
       section.appendChild(element)
     })
   } else {
-
     const followingMeasures = getFollowingMeasuresByMeasure(firstMeasure)
 
     const zones = getZonesFromMeasure(xmlDoc, firstMeasure)
@@ -1330,7 +1309,7 @@ export function addImportedPage (xmlDoc, index, url, width, height, label) {
     newFacs.append(surface)
   }
 }
-export function getPreviousMeasure(currentMeasure, xmlDoc){
+export function getPreviousMeasure (currentMeasure, xmlDoc) {
   let precedingMeasure = currentMeasure?.previousElementSibling || null
   while (precedingMeasure) {
     if (precedingMeasure.localName === 'measure') return precedingMeasure
@@ -1341,24 +1320,24 @@ export function getPreviousMeasure(currentMeasure, xmlDoc){
 
 /**
  * Adds a zone reference to the facs attribute of an existing measure if not already present.
- * 
+ *
  * @param {Element} precedingMeasure - The <measure> element to update.
  * @param {Element} newZone - The <zone> element to reference.
  * @returns {boolean} - True if the zone was added, false if it was already present or invalid input.
  */
-export function addZoneToExisingMeasure(precedingMeasure, newZone) {
-  if (!precedingMeasure || !newZone) return false;
+export function addZoneToExisingMeasure (precedingMeasure, newZone) {
+  if (!precedingMeasure || !newZone) return false
 
-  const oldFacs = (precedingMeasure.getAttribute('facs') || '').trim();
-  const zoneId = newZone.getAttribute('xml:id');
-  if (!zoneId) return false;
+  const oldFacs = (precedingMeasure.getAttribute('facs') || '').trim()
+  const zoneId = newZone.getAttribute('xml:id')
+  if (!zoneId) return false
 
-  const zoneRef = '#' + zoneId;
+  const zoneRef = '#' + zoneId
   if (!oldFacs.split(/\s+/).includes(zoneRef)) {
-    precedingMeasure.setAttribute('facs', (oldFacs ? oldFacs + ' ' : '') + zoneRef);
-    return true; // added
+    precedingMeasure.setAttribute('facs', (oldFacs ? oldFacs + ' ' : '') + zoneRef)
+    return true // added
   }
-  return false; // already present
+  return false // already present
 }
 
 /**
@@ -1368,9 +1347,9 @@ export function addZoneToExisingMeasure(precedingMeasure, newZone) {
  * @param {Element} precedingMeasure - The <measure> element to check.
  * @returns {number|null} - The multiRest number or null.
  */
-function addMultRest(precedingMeasure) {
-  const el = precedingMeasure?.querySelector('multiRest');
-  if (!el) return null;
-  const num = parseInt(el.getAttribute('num'), 10);
-  return Number.isFinite(num) && num > 0 ? num : null;
+function addMultRest (precedingMeasure) {
+  const el = precedingMeasure?.querySelector('multiRest')
+  if (!el) return null
+  const num = parseInt(el.getAttribute('num'), 10)
+  return Number.isFinite(num) && num > 0 ? num : null
 }

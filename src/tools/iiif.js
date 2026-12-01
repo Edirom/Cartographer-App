@@ -57,7 +57,7 @@ function resolveImage (canvas, hasItems) {
  * @param {Document} meiSurfaceTemplate - The MEI surface template XML.
  * @param {boolean} hasItems - True if IIIF Presentation 3 (items), false if Presentation 2 (images).
  */
-function addPage(canvas, n, file, meiSurfaceTemplate, hasItems) {
+function addPage (canvas, n, file, meiSurfaceTemplate, hasItems) {
   // Get the label and dimensions for the page directly from the canvas
   const label = iiifLabel(canvas.label)
   const width = canvas.width
@@ -94,7 +94,6 @@ function addPage(canvas, n, file, meiSurfaceTemplate, hasItems) {
   // Append the new surface to the facsimile section of the MEI file
   file.querySelector('facsimile').appendChild(surface)
 }
-
 
 /**
  * Converts a IIIF manifest JSON object into an MEI XML document.
@@ -137,7 +136,7 @@ export async function iiifManifest2mei (json, url, parser) {
       file.querySelector('changeDesc ptr').setAttribute('target', '#' + sourceId)
 
       // Try to extract shelfmark and composer from IIIF metadata
-      try {   
+      try {
         const metadata = json.metadata
 
         const shelfmark = metadata.find(entry => { return entry.label === 'Signatur' }).value
@@ -181,7 +180,7 @@ export function checkIiifManifest (json) {
   const hasSequences = Array.isArray(json.sequences)
   const hasItems = Array.isArray(json.items)
 
-  if (hasItems == true) {
+  if (hasItems) {
     return true
   } else {
     return (claimsIiif2 || claimsIiif3) && claimsManifest && hasId && (hasSequences || hasItems)
@@ -205,16 +204,16 @@ export function getPageArray (mei) {
     // Try multiple ways to get the target attribute
     let target = null
     if (graphic) {
-      target = graphic.getAttribute('target') || 
+      target = graphic.getAttribute('target') ||
                graphic.getAttributeNS('', 'target') ||
                graphic.getAttributeNS('http://www.music-encoding.org/ns/mei', 'target')
     }
-    
+
     obj.uri = target ? target.trim() : null
     obj.id = surface.getAttribute('xml:id') ? surface.getAttribute('xml:id').trim() : null
     obj.n = surface.getAttribute('n') ? surface.getAttribute('n').trim() : null
     obj.label = surface.getAttribute('label') ? surface.getAttribute('label').trim() : null
-    
+
     // Get width and height from graphic
     if (graphic) {
       const width = graphic.getAttribute('width') || graphic.getAttributeNS('', 'width')
@@ -222,7 +221,7 @@ export function getPageArray (mei) {
       obj.width = width ? parseInt(width.trim(), 10) : 0
       obj.height = height ? parseInt(height.trim(), 10) : 0
     }
-    
+
     // Get width/height from surface as fallback
     if (!obj.width && surface.getAttribute('lrx')) {
       obj.width = parseInt(surface.getAttribute('lrx'), 10) - (parseInt(surface.getAttribute('ulx'), 10) || 0)

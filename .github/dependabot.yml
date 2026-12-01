@@ -34,8 +34,6 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@babel/core"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "ts-jest"
-        update-types: ["version-update:semver-major"]
 
   # Documentation site dependencies (docs/package.json)
   - package-ecosystem: npm

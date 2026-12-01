@@ -19,6 +19,4 @@ This Vuex store manages all application state, including:
 
 - **`index.js`** — the Vuex store itself (state, mutations, actions, getters). See [storeIndex.md](storeIndex.md) for the detailed reference.
 - **`constants.js`** — exports the `mode` object enumerating the editor modes (`selection`, `manualRect`, `splitVertical`, `splitHorizontal`, `additionalZone`, `deletion`, `mdiv`, `login`).
-- **`client_id.js`** — exports the GitHub OAuth client id from `process.env.VUE_APP_CLIENT_ID`.
-- **`client_secret.js`** — exports the GitHub OAuth client secret from `process.env.VUE_APP_CLIENT_SECRET`.
-- **`call_back.js`** — exports the GitHub OAuth callback URL from `process.env.VUE_APP_CALL_BACK`.
+- GitHub OAuth client ID and callback URL are read from `import.meta.env.GH_APP_CLIENT_ID` and `import.meta.env.GH_APP_CALL_BACK`. The client secret stays in the Vite dev-server proxy and is never bundled.

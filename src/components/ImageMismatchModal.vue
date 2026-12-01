@@ -11,7 +11,7 @@
           <p v-if="missingImages.length > 0" class="text-warning">
             <strong>{{ missingImages.length }} image(s) referenced in the MEI file cannot be found:</strong>
           </p>
-          
+
           <div v-if="missingImages.length > 0" class="missing-images-list">
             <div v-for="(image, index) in missingImages" :key="index" class="missing-image-item">
               <span class="badge badge-error">Missing</span>
@@ -22,7 +22,7 @@
           <p v-if="unreferencedImages.length > 0" class="text-info" style="margin-top: 20px;">
             <strong>{{ unreferencedImages.length }} image(s) loaded but not referenced in MEI:</strong>
           </p>
-          
+
           <div v-if="unreferencedImages.length > 0" class="unreferenced-images-list">
             <div v-for="(image, index) in unreferencedImages" :key="index" class="unreferenced-image-item">
               <span class="badge badge-info">Unreferenced</span>
@@ -39,16 +39,16 @@
       </div>
       <div class="modal-footer">
         <button class="btn" @click="cancelAndGoBack()">Cancel & Start Over</button>
-        <button 
-          v-if="unreferencedImages.length > 0 && missingImages.length === 0" 
-          class="btn btn-primary" 
+        <button
+          v-if="unreferencedImages.length > 0 && missingImages.length === 0"
+          class="btn btn-primary"
           @click="continueWithWarning()">
           Continue (Unreferenced images only)
         </button>
-        <button 
-          v-else-if="missingImages.length > 0" 
-          class="btn btn-error" 
-          disabled 
+        <button
+          v-else-if="missingImages.length > 0"
+          class="btn btn-error"
+          disabled
           title="Cannot continue - missing images must be resolved">
           ⚠️ Cannot Continue - Missing Images
         </button>
@@ -61,21 +61,21 @@
 export default {
   name: 'ImageMismatchModal',
   computed: {
-    showModal() {
+    showModal () {
       return this.$store.state.showImageMismatchModal
     },
-    missingImages() {
+    missingImages () {
       return this.$store.state.missingImages || []
     },
-    unreferencedImages() {
+    unreferencedImages () {
       return this.$store.state.unreferencedImages || []
     }
   },
   methods: {
-    closeModal() {
+    closeModal () {
       this.$store.dispatch('closeImageMismatchModal')
     },
-    cancelAndGoBack() {
+    cancelAndGoBack () {
       // Close modal, reset the loaded data, and clear file inputs
       this.$store.dispatch('resetAll')
       this.$store.dispatch('closeImageMismatchModal')
@@ -84,7 +84,7 @@ export default {
       if (meiInput) meiInput.value = ''
       if (folderInput) folderInput.value = ''
     },
-    continueWithWarning() {
+    continueWithWarning () {
       // Only continue if there are no missing images
       if (this.missingImages.length === 0) {
         this.closeModal()

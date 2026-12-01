@@ -1,4 +1,3 @@
-
 <template>
   <tr>
     <td class="pn">{{ page.n }}</td>

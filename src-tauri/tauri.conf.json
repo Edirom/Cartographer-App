@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/schema.json",
   "build": {
     "beforeBuildCommand": "npm run build",
-    "beforeDevCommand": "npm run serve",
+    "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:8080",
     "frontendDist": "../dist"
   },

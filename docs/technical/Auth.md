@@ -70,7 +70,7 @@ Never bundle a GitHub client secret into a native application.
 | `src/store/modules/auth.js` | Manages browser and Device Flow authentication state |
 | `src/components/MainMenu.vue` | Starts login and displays the native device prompt |
 | `src-tauri/src/lib.rs` | Sends native Device Flow requests to GitHub |
-| `vue.config.js` | Configures browser OAuth values and the development token proxy |
+| `vite.config.mjs` | Configures browser OAuth values and the development token proxy |
 | `nginx.conf` | Performs the production browser token exchange |
 
 ## Security considerations

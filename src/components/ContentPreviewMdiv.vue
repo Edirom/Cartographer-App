@@ -14,23 +14,23 @@
 </template>
 
 <script>
-import ContentPreviewMeasure from "@/components/ContentPreviewMeasure.vue";
+import ContentPreviewMeasure from '@/components/ContentPreviewMeasure.vue'
 
 export default {
-  name: "ContentPreviewMdiv",
+  name: 'ContentPreviewMdiv',
   components: {
-    ContentPreviewMeasure,
+    ContentPreviewMeasure
   },
   props: {
-    mdiv: Object,
+    mdiv: Object
   },
   computed: {
     measures: function () {
-      return this.$store.getters.measuresByMdivId(this.mdiv.id);
+      return this.$store.getters.measuresByMdivId(this.mdiv.id)
     },
     isActive: function () {
-      return this.$store.state.currentMdivId === this.mdiv.id;
-    },
+      return this.$store.state.currentMdivId === this.mdiv.id
+    }
     /* visible: function() {
       return this.$store.getters.imageSelectionModalVisible
     } */
@@ -38,37 +38,37 @@ export default {
   methods: {
     // Selects this mdiv in the store and navigates to the first zone of the first measure
     selectAndJumpToMdiv: function () {
-      this.$store.dispatch("setCurrentMdiv", this.mdiv.id);
-      const measures = this.$store.getters.measuresByMdivId(this.mdiv.id);
+      this.$store.dispatch('setCurrentMdiv', this.mdiv.id)
+      const measures = this.$store.getters.measuresByMdivId(this.mdiv.id)
 
       if (measures.length > 0 && measures[0].zones.length > 0) {
-        const firstZoneId = measures[0].zones[0].replace(/^#/, "");
-        const pageIndex = this.findPageIndexByZoneId(firstZoneId);
+        const firstZoneId = measures[0].zones[0].replace(/^#/, '')
+        const pageIndex = this.findPageIndexByZoneId(firstZoneId)
 
         if (pageIndex !== -1) {
-          this.$store.dispatch("setCurrentPage", pageIndex);
+          this.$store.dispatch('setCurrentPage', pageIndex)
         }
       }
     },
     // Searches the XML document for a zone by ID and returns the page index of its parent surface
     findPageIndexByZoneId: function (zoneId) {
-      if (!this.$store.getters.isReady) return -1;
+      if (!this.$store.getters.isReady) return -1
 
-      const xmlDoc = this.$store.state.xmlDoc;
-      const zones = xmlDoc.querySelectorAll("zone");
+      const xmlDoc = this.$store.state.xmlDoc
+      const zones = xmlDoc.querySelectorAll('zone')
 
       for (const zone of zones) {
         // of-Loop ist modern und effizient
-        if (zone.getAttribute("xml:id") === zoneId) {
-          const surface = zone.closest("surface");
-          const surfaces = xmlDoc.querySelectorAll("surface");
-          return Array.from(surfaces).indexOf(surface);
+        if (zone.getAttribute('xml:id') === zoneId) {
+          const surface = zone.closest('surface')
+          const surfaces = xmlDoc.querySelectorAll('surface')
+          return Array.from(surfaces).indexOf(surface)
         }
       }
-      return -1;
-    },
-  },
-};
+      return -1
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>

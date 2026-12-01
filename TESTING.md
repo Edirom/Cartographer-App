@@ -50,9 +50,9 @@ In Device Mode (touch emulated) **or** on a real touchscreen:
 The dev server runs on your computer; the phone opens it over the local network.
 Both devices must be on the **same Wi-Fi**.
 
-1. **Start the dev server** (it already binds to all interfaces via `vue.config.js`):
+1. **Start the dev server** so it binds to all interfaces:
    ```bash
-   npm run serve
+   npm run serve -- --host 0.0.0.0
    ```
 
 2. **Find your computer's local IP address:**

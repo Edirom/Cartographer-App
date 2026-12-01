@@ -44,7 +44,6 @@ import LoadLocalImage from '@/components/LoadLocalImage.vue'
 import ImageMismatchModal from '@/components/ImageMismatchModal.vue'
 import AboutModal from '@/components/AboutModal.vue'
 
-
 export default {
   name: 'App',
   components: {
@@ -79,7 +78,7 @@ export default {
       'showPageImportModal',
       'showImageMismatchModal',
       'showAboutModal',
-      'loading',
+      'loading'
     ])
   },
   mounted () {

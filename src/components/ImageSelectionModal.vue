@@ -1,4 +1,3 @@
-
 <template>
   <div v-if="visible">Hello</div>
   <!--

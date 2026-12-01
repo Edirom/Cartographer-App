@@ -160,20 +160,20 @@ export default {
       changeRepo: false,
       selectedRepoFull: '',
       changeBranch: false,
-      branchMode: 'existing',   // 'existing' | 'new'
+      branchMode: 'existing', // 'existing' | 'new'
       selectedBranch: '',
       newBranchName: '',
       changePath: false,
       customPath: '',
       committing: false,
       errorMsg: null,
-      isConflict: false,
+      isConflict: false
     }
   },
   computed: {
-    githubFile ()      { return this.$store.getters.githubFile },
-    repos ()           { return this.$store.getters['auth/repos'] },
-    branches ()        { return this.$store.getters['auth/branches'] },
+    githubFile () { return this.$store.getters.githubFile },
+    repos () { return this.$store.getters['auth/repos'] },
+    branches () { return this.$store.getters['auth/branches'] },
     loadingBranches () { return this.$store.getters['auth/loadingBranches'] },
     effectiveRepo () {
       if (this.changeRepo && this.selectedRepoFull) return this.selectedRepoFull
@@ -199,14 +199,14 @@ export default {
       }
       if (this.changePath && !this.customPath.trim()) return false
       return true
-    },
+    }
   },
   async mounted () {
     // Pre-fetch branches for the loaded repo so the dropdown is ready when toggled
     if (this.githubFile && this.branches.length === 0) {
       await this.$store.dispatch('auth/fetchBranches', {
         owner: this.githubFile.owner,
-        name: this.githubFile.repo,
+        name: this.githubFile.repo
       })
     }
     this.$nextTick(() => {
@@ -226,7 +226,7 @@ export default {
           this.selectedBranch = ''
           this.$store.dispatch('auth/fetchBranches', {
             owner: this.githubFile.owner,
-            name: this.githubFile.repo,
+            name: this.githubFile.repo
           })
         }
       }
@@ -256,22 +256,22 @@ export default {
         if (repoObj) this.$store.dispatch('auth/fetchBranches', repoObj)
       } else {
         this.selectedBranch = ''
-        this.newBranchName  = ''
-        this.branchMode     = 'existing'
+        this.newBranchName = ''
+        this.branchMode = 'existing'
       }
     },
 
     resolveWithBranch () {
-      this.isConflict  = false
+      this.isConflict = false
       this.changeBranch = true
-      this.branchMode  = 'existing'
+      this.branchMode = 'existing'
       this.onChangeBranchToggle()
     },
 
     resolveWithNewBranch () {
-      this.isConflict   = false
+      this.isConflict = false
       this.changeBranch = true
-      this.branchMode   = 'new'
+      this.branchMode = 'new'
     },
 
     resolveWithRename () {
@@ -290,17 +290,17 @@ export default {
 
     async doCommit () {
       this.committing = true
-      this.errorMsg   = null
+      this.errorMsg = null
       this.isConflict = false
 
       let owner, repo
       if (this.changeRepo && this.selectedRepoFull) {
         const [o, ...parts] = this.selectedRepoFull.split('/')
         owner = o
-        repo  = parts.join('/')
+        repo = parts.join('/')
       } else {
         owner = this.githubFile ? this.githubFile.owner : undefined
-        repo  = this.githubFile ? this.githubFile.repo  : undefined
+        repo = this.githubFile ? this.githubFile.repo : undefined
       }
 
       const isNewBranch = this.changeBranch && this.branchMode === 'new'
@@ -319,14 +319,16 @@ export default {
           repo,
           path,
           branch,
-          ...(isNewBranch ? {
-            createNewBranch: true,
-            baseBranch: this.githubFile ? this.githubFile.branch : undefined,
-          } : {}),
+          ...(isNewBranch
+            ? {
+                createNewBranch: true,
+                baseBranch: this.githubFile ? this.githubFile.branch : undefined
+              }
+            : {})
         })
         this.$store.dispatch('notifications/notify', {
           message: 'Changes committed to GitHub successfully.',
-          type: 'success',
+          type: 'success'
         })
         this.closeModal()
       } catch (err) {
@@ -339,13 +341,13 @@ export default {
           message: this.isConflict
             ? 'Commit failed: the file was modified on GitHub after you loaded it.'
             : (this.errorMsg || 'Failed to commit to GitHub.'),
-          type: 'error',
+          type: 'error'
         })
       } finally {
         this.committing = false
       }
-    },
-  },
+    }
+  }
 }
 </script>
 

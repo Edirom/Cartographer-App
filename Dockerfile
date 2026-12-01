@@ -5,11 +5,7 @@ WORKDIR /app
 
 # Install deps first (cache-friendly)
 COPY package.json package-lock.json* ./
-RUN if [ -f package-lock.json ]; then \
-      npm ci --legacy-peer-deps; \
-    else \
-      npm install --legacy-peer-deps; \
-    fi
+RUN npm ci
 
 # Bring in the full source (SPA + docs)
 COPY . .
@@ -17,7 +13,7 @@ COPY . .
 # ---- 2) Build frontend (SPA) ----
 FROM base AS build-app
 
-# Build-time only: vue.config.js (DefinePlugin) inlines these into the bundle.
+# Build-time only: vite.config.mjs inlines the public values into the bundle.
 # They hold placeholder strings that 40-create-ghcred.sh replaces with real
 # values at container start. NOTE: the runtime stage below declares variables
 # with the SAME names — there they carry the real values. The stages are

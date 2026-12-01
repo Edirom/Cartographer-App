@@ -4,7 +4,7 @@
 
 <script>
 import OpenSeadragon from 'openseadragon'
-import * as Annotorious from '@recogito/annotorious-openseadragon'
+import Annotorious from '@recogito/annotorious-openseadragon'
 import '@recogito/annotorious-openseadragon/dist/annotorious.min.css'
 import { uuid } from '@/tools/uuid.js'
 
@@ -15,7 +15,7 @@ export default {
   components: {
 
   },
-  data() {
+  data () {
     return {
       colors: [
         'rgba(255, 87, 51, 0.2)', 'rgba(51, 255, 87, 0.2)', 'rgba(51, 87, 255, 0.2)', 'rgba(255, 51, 161, 0.2)', 'rgba(161, 51, 255, 0.2)',
@@ -37,10 +37,10 @@ export default {
     }
   },
   methods: {
-    getNextColor() {
-      const color = this.colors[this.colorIndex];
-      this.colorIndex = (this.colorIndex + 1) % this.colors.length;
-      return color;
+    getNextColor () {
+      const color = this.colors[this.colorIndex]
+      this.colorIndex = (this.colorIndex + 1) % this.colors.length
+      return color
     },
     renderZones: function () {
       this.viewer.clearOverlays()
@@ -52,7 +52,7 @@ export default {
         // console.log('trying to render zone based on: ')
         // console.log(annot)
         const rawDimensions = annot.target.selector.value.substr(11).split(',')
-        console.log("raw dimention is ", rawDimensions)
+        console.log('raw dimention is ', rawDimensions)
         const xywh = {
           x: Math.round(rawDimensions[0]),
           y: Math.round(rawDimensions[1]),
@@ -71,10 +71,9 @@ export default {
           this.mdivColors[mdivIndizes] = this.getNextColor()
         }
         const color = this.mdivColors[mdivIndizes]
-        const borderColor = color.replace(/[\d\.]+\)$/g, '0.5)')
-        
-        console.log("this is xywh " , "", xywh.x,"", xywh.y, "", xywh.w, "", xywh.h)
+        const borderColor = color.replace(/[\d.]+\)$/g, '0.5)')
 
+        console.log('this is xywh ', '', xywh.x, '', xywh.y, '', xywh.w, '', xywh.h)
 
         const overlay = document.createElement('div')
         overlay.id = zoneId
@@ -97,57 +96,55 @@ export default {
 
         overlay.appendChild(label)
         overlay.addEventListener('mouseout', (e) => {
-         console.log('mouseout')
-         
+          console.log('mouseout')
+
           this.$store.dispatch('unhoverZone', zoneId)
           e.preventDefault()
           e.stopPropagation()
         })
         overlay.addEventListener('mouseenter', (e) => {
-          console.log("this is e " , "", e.x,"", e.y, "", xywh.w, "", xywh.h, "scree x", e.x)
+          console.log('this is e ', '', e.x, '', e.y, '', xywh.w, '', xywh.h, 'scree x', e.x)
 
           console.log('mousenter')
-          
+
           this.$store.dispatch('hoverZone', zoneId)
           e.preventDefault()
           e.stopPropagation()
         })
         overlay.addEventListener('pointerdown', (e) => {
           if (e.shiftKey || e.ctrlKey || e.metaKey) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
+            e.preventDefault()
+            e.stopPropagation()
           } else {
-            e.preventDefault();
-            overlay.click();
+            e.preventDefault()
+            overlay.click()
           }
-
         })
         overlay.addEventListener('click', (e) => {
           console.log('clicked')
           this.$store.dispatch('clickZone', zoneId)
-          
+
           if (e.ctrlKey || e.metaKey) {
             this.$store.dispatch('selectZone', zoneId)
           }
-          
+
           e.preventDefault()
           e.stopPropagation()
         })
-        
+
         // Set colors
         overlay.style.backgroundColor = color
         overlay.style.outline = `1px solid ${borderColor}`
 
         // Set colors for :hover
         overlay.onmouseenter = () => {
-          overlay.style.backgroundColor = color.replace(/[\d\.]+\)$/g, '0.1)');
-          overlay.style.outline = borderColor.replace(/[\d\.]+\)$/g, '0.4)');
+          overlay.style.backgroundColor = color.replace(/[\d.]+\)$/g, '0.1)')
+          overlay.style.outline = borderColor.replace(/[\d.]+\)$/g, '0.4)')
         }
         // Reset colors after :hover
         overlay.onmouseleave = () => {
-          overlay.style.backgroundColor = color;
-          overlay.style.outline = borderColor;
+          overlay.style.backgroundColor = color
+          overlay.style.outline = borderColor
         }
 
         this.viewer.addOverlay({
@@ -203,7 +200,7 @@ export default {
       showFullPageControl: false,
       showSequenceControl: false,
       gestureSettingsMouse: {
-        clickToZoom: false,
+        clickToZoom: false
       },
       silenceMultiImageWarnings: true
       // navigatorId: 'someId',
@@ -216,14 +213,13 @@ export default {
     })
 
     const annotoriousConfig = {
-      disableEditor: true,
+      disableEditor: true
     }
 
     // Initialize the Annotorious plugin
     this.anno = Annotorious(this.viewer, annotoriousConfig)
     // Set the initial drawing state to match the current tool/mode.
     this.toggleSelection(this.mode)
-
 
     // Load annotations in W3C WebAnnotation format
     // anno.loadAnnotations('annotations.w3c.json');
@@ -232,10 +228,9 @@ export default {
     const shiftKeyDown = (e) => {
       if (e.keyCode === 16) {
         annoLayer.classList.add('activeSelection')
-        console.log("anno layer " + annoLayer)
-
+        console.log('anno layer ' + annoLayer)
       }
-    } 
+    }
     const shiftKeyUp = (e) => {
       // Keep the drawing layer active when a drawing mode is selected, so
       // releasing Shift on desktop does not disable an active draw tool.
@@ -265,12 +260,12 @@ export default {
     })
 
     this.anno.on('createAnnotation', (annotation) => {
-     // const { x, y, width, height } = annotation.shapes[0].geometry;
+      // const { x, y, width, height } = annotation.shapes[0].geometry;
 
       // Update the x and y coordinates of the rectangle
       // const newX = x + width; // Example: Move the rectangle to the right of the selected area
       // const newY = y + height; // Example: Move the rectangle below the selected area
-      console.log("this is x ",  annotation)
+      console.log('this is x ', annotation)
       // console.log("this is y " + newX)
       // The users has created a new annotation
       const newId = 'z' + uuid()
@@ -285,7 +280,7 @@ export default {
       if (this.isDrawingMode()) {
         this.anno.setDrawingEnabled(true)
       }
-      console.log("anno is clicked ", annotation.target.selector)
+      console.log('anno is clicked ', annotation.target.selector)
     })
 
     this.anno.on('updateAnnotation', (annotation) => {

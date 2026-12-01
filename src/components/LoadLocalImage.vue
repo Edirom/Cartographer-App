@@ -10,12 +10,12 @@
         <div class="content">
           <div class="form-group">
             <label class="form-label" for="folder-input">Choose Folder</label>
-            <input 
-              type="file" 
-              id="folder-input" 
-              webkitdirectory 
-              directory 
-              multiple 
+            <input
+              type="file"
+              id="folder-input"
+              webkitdirectory
+              directory
+              multiple
               @change="handleFolderSelection"
             />
           </div>
@@ -62,21 +62,21 @@ export default {
     handleFolderSelection (event) {
       const files = event.target.files
       this.totalFilesSelected = files.length
-      
+
       if (files.length > 0) {
         // Extract folder path from the first file's path
         const firstFilePath = files[0].webkitRelativePath || ''
         const folderPath = firstFilePath.split('/')[0]
         this.selectedFolderPath = folderPath
-        
+
         // Filter only image files
         const imageFiles = Array.from(files).filter(file => {
           return /\.(jpg|jpeg|png|gif|webp|svg|bmp|tiff)$/i.test(file.name)
         })
-        
+
         this.selectedImages = imageFiles.map(file => ({
           name: file.webkitRelativePath || file.name,
-          file: file
+          file
         }))
       }
     },
@@ -92,7 +92,7 @@ export default {
 
       this.$store.commit('SET_LOADING', true)
       this.closeModal()
-      
+
       // Convert images to pages and dispatch to store
       convertLocalImagesToPages(sortedImages)
         .then(async pages => {
@@ -165,7 +165,7 @@ export default {
   padding: 0.3rem;
   border-bottom: 1px solid #f0f0f0;
   font-size: 0.85rem;
-  
+
   &:last-child {
     border-bottom: none;
   }

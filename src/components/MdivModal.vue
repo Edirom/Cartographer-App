@@ -1,4 +1,3 @@
-
 <template>
   <div class="modal modal-sm active">
     <a href="#close" class="modal-overlay" aria-label="Close" @click="closeModal"></a>

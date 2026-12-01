@@ -90,15 +90,15 @@ import nfdiLogo from '@/assets/logos/NFDI4C_Logo_DyptichText.png'
 // starting with '__' means no override was configured — the built-in defaults
 // below are used then.
 const RAW_IMPRINT = {
-  institution:   '__APP_IMPRINT_INSTITUTION__',
-  street:        '__APP_IMPRINT_STREET__',
-  zip:           '__APP_IMPRINT_ZIP__',
-  city:          '__APP_IMPRINT_CITY__',
-  country:       '__APP_IMPRINT_COUNTRY__',
-  phone:         '__APP_IMPRINT_PHONE__',
+  institution: '__APP_IMPRINT_INSTITUTION__',
+  street: '__APP_IMPRINT_STREET__',
+  zip: '__APP_IMPRINT_ZIP__',
+  city: '__APP_IMPRINT_CITY__',
+  country: '__APP_IMPRINT_COUNTRY__',
+  phone: '__APP_IMPRINT_PHONE__',
   contactPerson: '__APP_IMPRINT_CONTACT_PERSON__',
-  email:         '__APP_IMPRINT_EMAIL__',
-  link:          '__APP_IMPRINT_LINK__'
+  email: '__APP_IMPRINT_EMAIL__',
+  link: '__APP_IMPRINT_LINK__'
 }
 
 // JSON array of collaborator objects, e.g.
@@ -108,15 +108,15 @@ const RAW_IMPRINT = {
 const RAW_COLLABORATORS = '__APP_COLLABORATORS__'
 
 const DEFAULT_IMPRINT = {
-  institution:   'Paderborn University, Center for Music, Edition, Media (ZenMEM)',
-  street:        'Warburger Str. 100',
-  zip:           '33098',
-  city:          'Paderborn',
-  country:       'Germany',
-  phone:         '',
+  institution: 'Paderborn University, Center for Music, Edition, Media (ZenMEM)',
+  street: 'Warburger Str. 100',
+  zip: '33098',
+  city: 'Paderborn',
+  country: 'Germany',
+  phone: '',
   contactPerson: '',
-  email:         'peter.stadler@uni-paderborn.de',
-  link:          ''
+  email: 'peter.stadler@uni-paderborn.de',
+  link: ''
 }
 
 const DEFAULT_COLLABORATORS = [
@@ -139,8 +139,6 @@ function resolveImprint () {
   return anySet ? overridden : DEFAULT_IMPRINT
 }
 
-
-
 function resolveCollaborators () {
   if (RAW_COLLABORATORS.startsWith('__')) {
     return DEFAULT_COLLABORATORS
@@ -153,7 +151,7 @@ function resolveCollaborators () {
       console.warn('APP_COLLABORATORS is not a JSON array, showing default collaborators')
       return DEFAULT_COLLABORATORS
     }
-    const base = (process.env.BASE_URL || '/').replace(/\/$/, '')
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
     // Built from parts so the "/myAppPlaceholder" token never appears as a
     // contiguous literal here — the container's public-path sed pass would
     // otherwise rewrite it and corrupt this file.
@@ -179,7 +177,7 @@ export default {
   },
   computed: {
     appVersion () {
-      return process.env.VUE_APP_VERSION || ''
+      return import.meta.env.VITE_APP_VERSION || ''
     }
   },
   methods: {

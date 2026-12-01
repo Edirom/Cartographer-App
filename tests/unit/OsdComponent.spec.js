@@ -1,24 +1,24 @@
+import { describe, expect, it, vi } from 'vitest'
 import OsdComponent from '@/components/OsdComponent.vue'
 
-jest.mock('openseadragon', () => ({
-  __esModule: true,
+vi.mock('openseadragon', () => ({
   default: {
     Rect: function (x, y, width, height) {
       Object.assign(this, { x, y, width, height })
     }
   }
 }))
-jest.mock('@recogito/annotorious-openseadragon', () => jest.fn())
-jest.mock('@recogito/annotorious-openseadragon/dist/annotorious.min.css', () => ({}))
+vi.mock('@recogito/annotorious-openseadragon', () => ({ default: vi.fn() }))
+vi.mock('@recogito/annotorious-openseadragon/dist/annotorious.min.css', () => ({}))
 
 describe('OsdComponent zone coordinates', () => {
   function createContext () {
     return {
       ...OsdComponent.methods,
       viewer: {
-        clearOverlays: jest.fn(),
-        addOverlay: jest.fn(),
-        world: { getItemAt: jest.fn() }
+        clearOverlays: vi.fn(),
+        addOverlay: vi.fn(),
+        world: { getItemAt: vi.fn() }
       },
       $store: {
         getters: {
@@ -31,7 +31,7 @@ describe('OsdComponent zone coordinates', () => {
             ]
           }]
         },
-        dispatch: jest.fn()
+        dispatch: vi.fn()
       },
       mdivColors: { mov_0: 'rgba(255, 87, 51, 0.2)' }
     }
@@ -39,7 +39,7 @@ describe('OsdComponent zone coordinates', () => {
 
   function image (pixelWidth, viewportWidth) {
     return {
-      imageToViewportRectangle: jest.fn((x, y, width, height) => {
+      imageToViewportRectangle: vi.fn((x, y, width, height) => {
         const scale = viewportWidth / pixelWidth
         return { x: x * scale, y: y * scale, width: width * scale, height: height * scale }
       })

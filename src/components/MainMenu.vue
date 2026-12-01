@@ -8,19 +8,19 @@
       <li class="divider" data-content="User"></li>
         <li class="menu-item">
         <button class="btn btn-action btn-sm" @click="importXML" title="load MEI file">
-          <font-awesome-icon icon="fa-solid fa-file"/> 
+          <font-awesome-icon icon="fa-solid fa-file"/>
         </button>
         Upload MEI File
       </li>
       <li class="menu-item">
         <button class="btn btn-action btn-sm" @click="importManifest" title="import IIIF Manifest">
-          <font-awesome-icon icon="fa-solid fa-circle-arrow-down"/> 
+          <font-awesome-icon icon="fa-solid fa-circle-arrow-down"/>
         </button>
         Import IIIF Manifest
       </li>
         <li class="menu-item">
         <button class="btn btn-action btn-sm" @click="importLocalImage" title="import Local Image">
-          <font-awesome-icon icon="fa-solid fa-file-import"/> 
+          <font-awesome-icon icon="fa-solid fa-file-import"/>
         </button>
         Import Local Image
       </li>
@@ -148,7 +148,7 @@ export default {
     },
     devicePrompt: function () {
       return this.$store.state.auth.devicePrompt
-    },
+    }
   },
   methods: {
     importXML: function () {
@@ -181,7 +181,7 @@ export default {
       this.$store.dispatch('toggleCommitModal')
     },
     getUsername: function () {
-      this.$store.state.username;
+      return this.$store.state.username
     },
     xmlDataUrl () {
       const xml = this.$store.getters.meiFileForDownload
@@ -200,8 +200,8 @@ export default {
       if (this.firstMeasureWithoutZone !== null) {
         this.$store.dispatch('toggleExistingMusicMode')
       }
-    },
-  },
+    }
+  }
 }
 </script>
 

@@ -1,4 +1,5 @@
 import { shallowMount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
 import PagesListEntry from '@/components/PagesListEntry.vue'
 
 describe('PagesListEntry', () => {
@@ -10,7 +11,7 @@ describe('PagesListEntry', () => {
   }
 
   function mountEntry (pageOverrides = {}) {
-    const store = { dispatch: jest.fn() }
+    const store = { dispatch: vi.fn() }
     const wrapper = shallowMount(PagesListEntry, {
       props: {
         page: { ...page, ...pageOverrides },
